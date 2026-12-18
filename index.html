@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — De rien</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/story.css">
+<!-- Three.js chargé depuis un CDN : rien à installer -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="track" class="track">
+  <div id="stage" class="stage">
+
+    <header id="header" class="header">
+      <a href="#" aria-label="studiomerci, accueil"><img id="logo" src="assets/logo_studiomerci.svg" alt="studiomerci"></a>
+    </header>
+
+    <!-- Scène 3D Three.js (dernière partie du scroll) -->
+    <div id="world" class="world" aria-hidden="true">
+      <p id="nogl" class="nogl" hidden>La scène 3D n'a pas pu se charger (WebGL indisponible ou connexion internet nécessaire pour Three.js).</p>
+    </div>
+    <div id="white" class="white" aria-hidden="true"></div>
+
+    <!-- Grand « De rien » du premier écran : il glisse ensuite dans le chat -->
+    <div id="heroWrap" class="hero-wrap">
+      <h1 id="hero" class="hero">De rien</h1>
+    </div>
+
+    <!-- Conversation : remplie par js/story.js à partir de SCRIPT -->
+    <div id="chatWrap" class="chat-wrap">
+      <div id="chat" class="chat" role="log" aria-live="polite"></div>
+    </div>
+
+    <div id="hint" class="hint" aria-hidden="true">
+      <span>scroll</span>
+      <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v17M1 12l6 6 6-6"/></svg>
+    </div>
+
+  </div>
+</div>
+<script type="module" src="js/story.js"></script>
+</body>
+</html>
