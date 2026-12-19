@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — piste 2 · Merci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages faciles ---------- */
+  :root {
+    --noir: #000;
+    --gris: #8a8a8a;
+    --marge: clamp(20px, 4vw, 56px);
+    --header: 88px;          /* hauteur du header sticky */
+    --logo-header: 40px;     /* hauteur du logo une fois rangé */
+  }
+  html, body { margin: 0; background: #fff; color: var(--noir); }
+  body { font-family: 'Poppins', system-ui, sans-serif; font-weight: 400; -webkit-font-smoothing: antialiased; }
+
+  .track { position: relative; height: 900vh; }           /* longueur totale du scroll */
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+
+  /* Header sticky : logo à gauche, burger à droite */
+  .header { position: fixed; inset: 0 0 auto 0; height: var(--header); z-index: 20;
+            display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--marge);
+            pointer-events: none; }
+  .header::before { content: ""; position: absolute; inset: 0; background: #fff; opacity: var(--hbg, 0); }
+  .burger { position: relative; width: 44px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer;
+            opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; pointer-events: auto; }
+  .burger.on { opacity: 1; transform: none; }
+  .burger span { position: absolute; left: 8px; right: 8px; height: 1.5px; background: var(--noir);
+                 transition: transform .35s cubic-bezier(.2,.7,.2,1), top .35s cubic-bezier(.2,.7,.2,1); }
+  .burger span:nth-child(1) { top: 17px; }
+  .burger span:nth-child(2) { top: 26px; }
+  .menu-open .burger span:nth-child(1) { top: 21.5px; transform: rotate(45deg); }
+  .menu-open .burger span:nth-child(2) { top: 21.5px; transform: rotate(-45deg); }
+
+  /* Logo : grand au centre, puis rangé dans le header (piloté par le JS) */
+  .logo { position: fixed; left: 0; top: 0; z-index: 30; transform-origin: 0 0; will-change: transform; display: block; }
+  .logo img { display: block; width: 100%; height: auto; }
+
+  /* Blocs de texte (définition, étymologie) */
+  .bloc { position: absolute; left: 0; top: 0; width: min(680px, calc(100vw - 2 * var(--marge)));
+          transform-origin: 0 0; will-change: transform, opacity; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.55; }
+  .bloc h2 { margin: 0 0 .1em; font-size: 2.6em; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+  .bloc .pron { color: var(--gris); margin: 0 0 1.1em; }
+  .bloc .gram { font-style: italic; color: var(--gris); }
+  .bloc ol { margin: 0; padding-left: 1.4em; }
+  .bloc li { margin: 0 0 .7em; padding-left: .2em; }
+  .bloc li::marker { color: transparent; }
+  .bloc li.on::marker { color: inherit; }
+  .bloc .ex { font-style: italic; }
+  .bloc p { margin: 0 0 .8em; }
+  .bloc .kicker { font-size: .72em; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); margin-bottom: 1em; }
+
+  /* Machine à écrire */
+  .c { visibility: hidden; }
+  .c.v { visibility: visible; }
+  .c.caret { position: relative; }
+  .c.caret::after { content: ""; position: absolute; right: -3px; top: .15em; bottom: .1em; width: 2px; background: var(--noir);
+                    animation: blink 1s steps(1) infinite; visibility: visible; }
+  .caret-start::before { content: ""; display: inline-block; width: 2px; height: 1em; background: var(--noir); vertical-align: -0.15em;
+                         animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Invitation à scroller */
+  .hint { position: fixed; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 12px; letter-spacing: .14em;
+          text-transform: uppercase; color: var(--gris); transition: opacity .4s; z-index: 5; }
+  .hint i { display: block; width: 1px; height: 28px; margin: 10px auto 0; background: var(--gris); animation: drop 1.6s infinite ease-in-out; transform-origin: top; }
+  @keyframes drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* Menu (simple, à compléter) */
+  .menu { position: fixed; inset: 0; z-index: 15; background: #fff; display: flex; flex-direction: column; justify-content: center;
+          padding: 0 var(--marge); gap: .2em; font-size: clamp(36px, 6vw, 80px); font-weight: 500; letter-spacing: -0.03em;
+          opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .menu a { color: var(--noir); text-decoration: none; }
+  .menu-open .menu { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<a class="logo" id="logo" href="#" aria-label="studiomerci, accueil"><img src="logo_studiomerci.svg" alt="studiomerci"></a>
+<nav class="menu" aria-label="Menu principal">
+  <a href="#">Projets</a><a href="#">Studio</a><a href="#">Contact</a>
+</nav>
+
+<div class="track" id="track">
+  <div class="stage">
+
+    <!-- 1. Définition (style dictionnaire) -->
+    <article class="bloc" id="definition" aria-label="Définition du mot merci">
+      <h2>merci</h2>
+      <p class="pron">[mɛʁsi]</p>
+      <ol>
+        <li><span class="gram">n. m.</span> Parole ou geste par lesquels on remercie quelqu’un. <span class="ex">Un grand merci. Merci mille fois.</span></li>
+        <li><span class="gram">n. f. (litt.)</span> Grâce, pitié qu’on accorde ou qu’on implore. <span class="ex">Être à la merci de quelqu’un</span> : dépendre entièrement de son bon vouloir. <span class="ex">Sans merci</span> : sans pitié.</li>
+        <li><span class="gram">interj.</span> Formule de politesse pour remercier. <span class="ex">Dieu merci</span> : heureusement.</li>
+      </ol>
+    </article>
+
+    <!-- 2. Étymologie -->
+    <article class="bloc" id="etymologie" aria-label="Étymologie du mot merci">
+      <p class="kicker">Étymologie</p>
+      <p>Du latin <span class="ex">mercedem</span>, de <span class="ex">merces</span> : « salaire, récompense, prix », de la famille de <span class="ex">merx</span>, « marchandise », comme <span class="ex">commerce</span> et <span class="ex">marché</span>.</p>
+      <p>En latin chrétien, le mot prend le sens de « faveur, grâce ». Au Moyen Âge, dire <span class="ex">grant merci</span>, c’est souhaiter à l’autre une grande grâce : l’expression devient peu à peu le remerciement que l’on connaît.</p>
+    </article>
+
+  </div>
+</div>
+
+<div class="hint" id="hint">Défiler<i></i></div>
+
+<script>
+/* ======================================================================
+   Rythme du scroll : chaque étape va de [début, fin] en fraction (0 → 1)
+   ====================================================================== */
+const TIMING = {
+  logo:        [0.00, 0.08],   // le logo quitte le centre et se range dans le header
+  definition:  [0.10, 0.38],   // la définition s'écrit lettre par lettre
+  rangement:   [0.44, 0.54],   // la définition se range en petit en haut à gauche
+  etymologie:  [0.58, 0.90],   // l'étymologie s'écrit lettre par lettre
+};
+const DEF_PETITE = { echelle: 0.34, opacite: 0.22 };  // définition une fois rangée en arrière-plan
+
+const $ = id => document.getElementById(id);
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;      // easeInOutCubic
+const phase = (p, [a, b]) => clamp01((p - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* --- Découpe d'un bloc en lettres (les espaces restent, la mise en page ne bouge pas) --- */
+function splitChars(root) {
+  const chars = [];
+  const walk = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const ch of n.textContent) {
+          if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); continue; }
+          const s = document.createElement('span'); s.className = 'c'; s.textContent = ch;
+          frag.appendChild(s); chars.push(s);
+        }
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+  };
+  walk(root);
+  return chars;
+}
+function typer(el) {
+  const chars = splitChars(el);
+  let shown = -1;
+  return t => {
+    const n = Math.round(t * chars.length);
+    if (n === shown) return;
+    chars.forEach((c, i) => { c.classList.toggle('v', i < n); c.classList.remove('caret'); });
+    if (n > 0 && n < chars.length) chars[n - 1].classList.add('caret');
+    el.querySelectorAll('li').forEach(li => li.classList.toggle('on', !!li.querySelector('.c.v')));
+    el.classList.toggle('caret-start', n === 0 && t > 0);
+    shown = n;
+  };
+}
+const typeDef = typer($('definition'));
+const typeEty = typer($('etymologie'));
+
+/* --- Positions (recalculées au redimensionnement) --- */
+let G = {};
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  const css = getComputedStyle(document.documentElement);
+  const marge = parseFloat(getComputedStyle($('header')).paddingLeft);
+  const header = parseFloat(css.getPropertyValue('--header'));
+  const logoH = parseFloat(css.getPropertyValue('--logo-header'));
+  const ratio = 272.92 / 132.91;                          // proportions du logo
+
+  // Logo : grand au centre → petit à gauche du header
+  const bigW = Math.min(W * 0.62, H * 0.5 * ratio, 760);
+  const logo = $('logo');
+  logo.style.width = bigW + 'px';
+  G.logoA = { x: (W - bigW) / 2, y: (H - bigW / ratio) / 2, s: 1 };
+  G.logoB = { x: marge, y: (header - logoH) / 2, s: (logoH * ratio) / bigW };
+
+  // Blocs : centrés à l'écran
+  for (const id of ['definition', 'etymologie']) {
+    const el = $(id); el.style.transform = 'none';
+    const w = el.offsetWidth, h = el.offsetHeight;
+    G[id] = { x: (W - w) / 2, y: Math.max(header + 16, (H - h) / 2), s: 1 };
+  }
+  G.defPetite = { x: marge, y: header + 8, s: DEF_PETITE.echelle };
+  render();
+}
+const place = (el, a, b, t) =>
+  el.style.transform = `translate(${lerp(a.x, b.x, t)}px, ${lerp(a.y, b.y, t)}px) scale(${lerp(a.s, b.s, t)})`;
+
+/* --- Rendu en fonction du scroll --- */
+function render() {
+  const max = $('track').offsetHeight - innerHeight;
+  const p = clamp01(scrollY / max);
+
+  // 1. Logo
+  const tl = ease(phase(p, TIMING.logo));
+  place($('logo'), G.logoA, G.logoB, tl);
+  $('burger').classList.toggle('on', tl > 0.85);
+  $('header').style.setProperty('--hbg', tl);
+  $('hint').style.opacity = p < 0.01 ? 1 : 0;
+
+  // 2. Définition qui s'écrit, puis se range
+  const def = $('definition');
+  typeDef(phase(p, TIMING.definition));
+  const tr = ease(phase(p, TIMING.rangement));
+  place(def, G.definition, G.defPetite, tr);
+  def.style.opacity = lerp(1, DEF_PETITE.opacite, tr);
+  def.style.zIndex = tr > 0 ? 0 : 2;
+  def.classList.toggle('caret-off', tr > 0);
+
+  // 3. Étymologie
+  const ety = $('etymologie');
+  place(ety, G.etymologie, G.etymologie, 0);
+  typeEty(phase(p, TIMING.etymologie));
+  ety.style.zIndex = 2;
+}
+
+addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+addEventListener('resize', layout);
+document.fonts.ready.then(layout);
+layout();
+
+/* --- Burger --- */
+$('burger').addEventListener('click', () => {
+  const open = document.body.classList.toggle('menu-open');
+  $('burger').setAttribute('aria-expanded', open);
+});
+</script>
+</body>
+</html>
