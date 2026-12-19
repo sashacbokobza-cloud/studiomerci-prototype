@@ -66,3 +66,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (GIF fourni par Sasha, converti en petite vidéo carrée) remplace le logo, en fondu.
 - **v23** : `piste2/v23/` — comme la v22, mais les trois cases vidéo de la grille montrent chacune autre chose :
   le ping-pong (en haut), la ventouse « GO ! » (à droite) et le gant « Présent ! » (en bas à gauche).
+- **v24** : `piste2/v24/` — comme la v23, mais le liseré noir des cases reste visible par-dessus les images, GIF et vidéos
+  (il disparaissait au survol des Serrals et autour des vidéos).
