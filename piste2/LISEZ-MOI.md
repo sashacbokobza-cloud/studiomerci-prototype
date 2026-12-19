@@ -18,3 +18,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   Les textes s'écrivent seuls en « text-machine » dès que leur face est de face (`FRAPPE` = lettres par seconde, `ROTATIONS` = rythme du scroll).
 - **v4** : `piste2/v4/index.html` — le cube a exactement la largeur et la hauteur du logo (faces 2 et 3 mises en page à ce format) ;
   le bouton « Défiler » apparaît (et le scroll se débloque) dès que la tête du O est penchée.
+- **v5** : `piste2/v5/index.html` — pendant l'animation du logo, un pourcentage et une barre noire suivent le chargement réel
+  des médias (GIF, vidéo) et des polices. « Défiler » n'apparaît que lorsque la tête est penchée ET le site chargé.
