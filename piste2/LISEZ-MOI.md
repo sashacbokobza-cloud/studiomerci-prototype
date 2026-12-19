@@ -42,3 +42,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v13** : `piste2/v13/` — la face du dessus « Dans la boîte » devient une couleur (orange lessive), plus de scène 3D
   (et plus de modèles 3D à charger). Texture de carton usé sur toutes les faces (fibres, taches, encre un peu passée,
   bords et coins usés), y compris la face bleue de la grille des références.
+- **v14** : `piste2/v14/` — la v13 sans la texture carton (faces en aplats de couleur, face du dessus orange sans scène 3D).
