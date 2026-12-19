@@ -16,3 +16,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v3** : `piste2/v3/index.html` — même intro du logo ; plus de définitions. Au scroll, l'écran pivote comme les faces d'un cube :
   face 1 le logo, face 2 le GIF du ping-pong et « Nous sommes Studiomerci… », face 3 la vidéo de la ventouse et le texte sur le savoir-faire.
   Les textes s'écrivent seuls en « text-machine » dès que leur face est de face (`FRAPPE` = lettres par seconde, `ROTATIONS` = rythme du scroll).
+- **v4** : `piste2/v4/index.html` — le cube a exactement la largeur et la hauteur du logo (faces 2 et 3 mises en page à ce format) ;
+  le bouton « Défiler » apparaît (et le scroll se débloque) dès que la tête du O est penchée.
