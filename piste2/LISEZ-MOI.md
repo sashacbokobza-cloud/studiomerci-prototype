@@ -70,3 +70,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (il disparaissait au survol des Serrals et autour des vidéos).
 - **v25** : `piste2/v25/` — comme la v24, mais le logo STUDIOMERCI est effacé des vidéos ping-pong, ventouse et gant
   (le GIF ping-pong est devenu une vidéo), et au survol de Marie Darrieussecq, le nom s'efface en fondu : il ne reste que l'eau.
+- **v26** : `piste2/v26/` — comme la v25, mais un clic sur une référence fait grandir sa case, en repoussant toute la grille,
+  jusqu'à remplir l'écran (liseré noir tout autour). Dedans : titre, croix pour fermer, diaporama de 3 diapositives
+  (image + texte, lien du site), flèches et compteur ; contenu provisoire. Glisser, la molette ou Échap : la case reprend sa taille.
