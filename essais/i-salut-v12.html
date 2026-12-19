@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — essai v12 : bruitage plus discret et plus aigu</title>
+<meta name="claude:search" content="Essai d’animation du logo studiomerci : le O de STUDIO devient la tête du I de MERCI, et les deux se penchent ensemble en avant comme une révérence japonaise vue de profil. Les lettres MERCI arrivent d’abord en glissant de la gauche et en apparaissant en fondu jusqu’à leur place exacte, puis le salut se lance, avec deux courts traits de mouvement façon bande dessinée au-dessus de la tête quand elle se penche (pas quand elle se relève), et un bruitage enregistré à la bouche, calé sur la descente de la tête, à activer avec le bouton Son. Logo au centre d’une page blanche, réglages d’angle et de vitesse.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#fff;color:#000;font-family:Poppins,system-ui,sans-serif}
+  main{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+  svg{width:min(62vw,760px);height:auto;overflow:visible;display:block;cursor:pointer}
+  .ctrl{position:fixed;left:0;right:0;bottom:20px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;align-items:center;font-size:13px;color:#777}
+  .ctrl label{display:flex;gap:8px;align-items:center}
+  .ctrl input{accent-color:#000}
+  button{font:inherit;font-size:13px;border:1px solid #000;background:#fff;color:#000;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<main>
+<svg id="logo" viewBox="21.54 23.93 272.92 132.91" aria-label="studiomerci">
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 33.445312 82.179688 C 30.230469 80.804688 27.6875 78.828125 25.820312 76.242188 C 23.949219 73.660156 22.988281 70.609375 22.933594 67.089844 L 35.300781 67.089844 C 35.464844 69.453125 36.300781 71.324219 37.816406 72.695312 C 39.328125 74.070312 41.402344 74.757812 44.039062 74.757812 C 46.734375 74.757812 48.851562 74.113281 50.390625 72.820312 C 51.929688 71.53125 52.699219 69.839844 52.699219 67.75 C 52.699219 66.046875 52.175781 64.644531 51.132812 63.546875 C 50.085938 62.445312 48.78125 61.578125 47.214844 60.949219 C 45.648438 60.316406 43.492188 59.613281 40.742188 58.84375 C 37.003906 57.746094 33.96875 56.660156 31.632812 55.589844 C 29.296875 54.515625 27.289062 52.894531 25.613281 50.722656 C 23.9375 48.554688 23.097656 45.652344 23.097656 42.023438 C 23.097656 38.617188 23.949219 35.648438 25.65625 33.121094 C 27.355469 30.59375 29.75 28.65625 32.828125 27.308594 C 35.90625 25.960938 39.421875 25.289062 43.382812 25.289062 C 49.316406 25.289062 54.140625 26.730469 57.851562 29.617188 C 61.5625 32.503906 63.609375 36.53125 63.996094 41.695312 L 51.296875 41.695312 C 51.183594 39.71875 50.347656 38.082031 48.78125 36.789062 C 47.214844 35.5 45.140625 34.851562 42.554688 34.851562 C 40.300781 34.851562 38.5 35.429688 37.15625 36.585938 C 35.808594 37.738281 35.136719 39.414062 35.136719 41.613281 C 35.136719 43.152344 35.644531 44.429688 36.660156 45.445312 C 37.679688 46.464844 38.941406 47.289062 40.453125 47.921875 C 41.964844 48.554688 44.09375 49.28125 46.84375 50.105469 C 50.582031 51.207031 53.632812 52.304688 55.996094 53.402344 C 58.359375 54.503906 60.394531 56.152344 62.097656 58.351562 C 63.800781 60.550781 64.652344 63.433594 64.652344 67.007812 C 64.652344 70.085938 63.855469 72.945312 62.261719 75.582031 C 60.667969 78.222656 58.332031 80.324219 55.253906 81.890625 C 52.175781 83.457031 48.519531 84.238281 44.289062 84.238281 C 40.277344 84.238281 36.660156 83.554688 33.445312 82.179688 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 108.847656 26.113281 L 108.847656 35.429688 L 93.511719 35.429688 L 93.511719 83.664062 L 81.964844 83.664062 L 81.964844 35.429688 L 66.632812 35.429688 L 66.632812 26.113281 Z M 108.847656 26.113281 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 123.6875 26.113281 L 123.6875 61.730469 C 123.6875 65.632812 124.703125 68.613281 126.738281 70.675781 C 128.769531 72.738281 131.628906 73.769531 135.3125 73.769531 C 139.050781 73.769531 141.933594 72.738281 143.96875 70.675781 C 146 68.613281 147.019531 65.632812 147.019531 61.730469 L 147.019531 26.113281 L 158.644531 26.113281 L 158.644531 61.648438 C 158.644531 66.542969 157.585938 70.675781 155.472656 74.058594 C 153.355469 77.4375 150.523438 79.980469 146.976562 81.683594 C 143.433594 83.390625 139.488281 84.238281 135.144531 84.238281 C 130.859375 84.238281 126.96875 83.390625 123.480469 81.683594 C 119.988281 79.980469 117.226562 77.4375 115.195312 74.058594 C 113.160156 70.675781 112.144531 66.542969 112.144531 61.648438 L 112.144531 26.113281 Z M 123.6875 26.113281 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 198.550781 68.902344 C 201.847656 65.605469 203.496094 60.960938 203.496094 54.96875 C 203.496094 48.980469 201.847656 44.292969 198.550781 40.914062 C 195.25 37.53125 190.578125 35.839844 184.535156 35.839844 L 176.371094 35.839844 L 176.371094 73.851562 L 184.535156 73.851562 C 190.578125 73.851562 195.25 72.203125 198.550781 68.902344 M 200.902344 29.660156 C 205.488281 32.023438 209.035156 35.386719 211.535156 39.757812 C 214.039062 44.128906 215.289062 49.199219 215.289062 54.96875 C 215.289062 60.742188 214.039062 65.785156 211.535156 70.101562 C 209.035156 74.414062 205.488281 77.753906 200.902344 80.117188 C 196.308594 82.480469 190.992188 83.664062 184.945312 83.664062 L 164.828125 83.664062 L 164.828125 26.113281 L 184.945312 26.113281 C 190.992188 26.113281 196.308594 27.292969 200.902344 29.660156 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 230.539062 83.664062 L 218.996094 83.664062 L 218.996094 26.113281 L 230.539062 26.113281 Z M 230.539062 83.664062 "/>
+<g id="merci">
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 87.160156 97.382812 L 87.160156 154.933594 L 75.621094 154.933594 L 75.621094 117.5 L 60.199219 154.933594 L 51.460938 154.933594 L 35.960938 117.5 L 35.960938 154.933594 L 24.417969 154.933594 L 24.417969 97.382812 L 37.527344 97.382812 L 55.832031 140.175781 L 74.136719 97.382812 Z M 87.160156 97.382812 "/>
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 109.585938 106.699219 L 109.585938 121.128906 L 128.964844 121.128906 L 128.964844 130.28125 L 109.585938 130.28125 L 109.585938 145.535156 L 131.4375 145.535156 L 131.4375 154.933594 L 98.046875 154.933594 L 98.046875 97.300781 L 131.4375 97.300781 L 131.4375 106.699219 Z M 109.585938 106.699219 "/>
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 152.957031 123.851562 L 162.601562 123.851562 C 165.734375 123.851562 168.070312 123.09375 169.609375 121.585938 C 171.148438 120.074219 171.917969 117.96875 171.917969 115.277344 C 171.917969 112.636719 171.148438 110.589844 169.609375 109.132812 C 168.070312 107.679688 165.734375 106.949219 162.601562 106.949219 L 152.957031 106.949219 Z M 171.09375 154.933594 L 158.398438 132.507812 L 152.957031 132.507812 L 152.957031 154.933594 L 141.414062 154.933594 L 141.414062 97.382812 L 163.015625 97.382812 C 167.46875 97.382812 171.257812 98.167969 174.394531 99.734375 C 177.523438 101.300781 179.875 103.417969 181.441406 106.082031 C 183.007812 108.75 183.792969 111.730469 183.792969 115.027344 C 183.792969 118.820312 182.691406 122.242188 180.492188 125.292969 C 178.292969 128.34375 175.023438 130.445312 170.683594 131.601562 L 184.453125 154.933594 Z M 171.09375 154.933594 "/>
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 194.796875 110.867188 C 197.355469 106.386719 200.84375 102.898438 205.269531 100.394531 C 209.695312 97.894531 214.65625 96.644531 220.152344 96.644531 C 226.582031 96.644531 232.214844 98.289062 237.054688 101.589844 C 241.890625 104.886719 245.273438 109.449219 247.195312 115.277344 L 233.921875 115.277344 C 232.601562 112.527344 230.746094 110.46875 228.355469 109.09375 C 225.964844 107.71875 223.203125 107.03125 220.070312 107.03125 C 216.714844 107.03125 213.734375 107.8125 211.125 109.382812 C 208.511719 110.945312 206.476562 113.160156 205.023438 116.019531 C 203.566406 118.875 202.839844 122.230469 202.839844 126.078125 C 202.839844 129.871094 203.566406 133.210938 205.023438 136.09375 C 206.476562 138.980469 208.511719 141.207031 211.125 142.773438 C 213.734375 144.339844 216.714844 145.121094 220.070312 145.121094 C 223.203125 145.121094 225.964844 144.421875 228.355469 143.019531 C 230.746094 141.621094 232.601562 139.542969 233.921875 136.796875 L 247.195312 136.796875 C 245.273438 142.679688 241.902344 147.253906 237.09375 150.523438 C 232.285156 153.792969 226.636719 155.429688 220.152344 155.429688 C 214.65625 155.429688 209.695312 154.179688 205.269531 151.679688 C 200.84375 149.175781 197.355469 145.699219 194.796875 141.25 C 192.242188 136.796875 190.964844 131.738281 190.964844 126.078125 C 190.964844 120.417969 192.242188 115.34375 194.796875 110.867188 "/>
+<path id="dos" fill="#000" d=""/>
+<rect id="jambes" fill="#000" x="256.59375" y="126.1601565" width="11.542969000000028" height="28.7734375"/>
+<!-- I d'un seul tenant pendant l'arrivée (évite la ligne de raccord en fondu) -->
+<rect id="iEntier" fill="#000" x="256.59375" y="97.386719" width="11.542969000000028" height="57.546875"/>
+</g>
+<g id="buste">
+  <rect id="corps" fill="#000" x="256.59375" y="97.386719" width="11.542969000000028" height="29.0734375"/>
+  <path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 272.835938 71.582031 C 275.476562 70.015625 277.539062 67.777344 279.019531 64.863281 C 280.503906 61.953125 281.246094 58.570312 281.246094 54.722656 C 281.246094 50.875 280.503906 47.507812 279.019531 44.621094 C 277.539062 41.738281 275.476562 39.527344 272.835938 37.984375 C 270.199219 36.445312 267.148438 35.675781 263.683594 35.675781 C 260.222656 35.675781 257.15625 36.445312 254.492188 37.984375 C 251.824219 39.527344 249.75 41.738281 248.265625 44.621094 C 246.78125 47.507812 246.042969 50.875 246.042969 54.722656 C 246.042969 58.570312 246.78125 61.953125 248.265625 64.863281 C 249.75 67.777344 251.824219 70.015625 254.492188 71.582031 C 257.15625 73.148438 260.222656 73.933594 263.683594 73.933594 C 267.148438 73.933594 270.199219 73.148438 272.835938 71.582031 M 248.84375 80.445312 C 244.335938 77.921875 240.765625 74.414062 238.125 69.9375 C 235.488281 65.457031 234.167969 60.382812 234.167969 54.722656 C 234.167969 49.117188 235.488281 44.074219 238.125 39.59375 C 240.765625 35.113281 244.335938 31.609375 248.84375 29.082031 C 253.351562 26.554688 258.296875 25.289062 263.683594 25.289062 C 269.128906 25.289062 274.085938 26.554688 278.566406 29.082031 C 283.046875 31.609375 286.59375 35.113281 289.203125 39.59375 C 291.8125 44.074219 293.121094 49.117188 293.121094 54.722656 C 293.121094 60.382812 291.8125 65.457031 289.203125 69.9375 C 286.59375 74.414062 283.03125 77.921875 278.527344 80.445312 C 274.019531 82.976562 269.070312 84.238281 263.683594 84.238281 C 258.296875 84.238281 253.351562 82.976562 248.84375 80.445312 "/>
+</g>
+<!-- traits de mouvement (BD), derrière la tête -->
+<g id="vitesseTraits" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"></g>
+</svg>
+</main>
+<div class="ctrl">
+  <label>Angle <input id="angle" type="range" min="15" max="70" value="40"> <span id="angleV">40°</span></label>
+  <label>Vitesse <input id="vitesse" type="range" min="50" max="200" value="100"> <span id="vitesseV">100 %</span></label>
+  <button id="son" aria-pressed="false">Son : coupé</button>
+  <button id="rejouer">Rejouer</button>
+</div>
+<script>
+{
+  /* Déroulé d'un salut (en ms, à vitesse 100 %) */
+  const ARRIVEE = 1600, DESCENTE = 1100, TENUE = 1900, REMONTEE = 1300, PAUSE = 1800, SORTIE = 500;
+  // ARRIVEE : MERCI glisse de la gauche en apparaissant ; SORTIE : MERCI s'efface avant de reboucler
+  const DEPART = 90;   // distance de départ à gauche de la place finale (unités du logo, le logo fait 273 de large)
+  const PX = 268.136719, PY = 126.1601565, L = 256.59375, W = 11.542969000000028;   // la hanche = l'avant du I, à mi-hauteur
+  const $ = id => document.getElementById(id);
+  // courbe douce : départ progressif, arrivée longue et lissée (comme cubic-bezier(.45, 0, .15, 1))
+  const bez = (p1x, p1y, p2x, p2y) => t => {
+    let u = t;
+    for (let i = 0; i < 8; i++) {
+      const x = 3*(1-u)*(1-u)*u*p1x + 3*(1-u)*u*u*p2x + u*u*u - t;
+      const dx = 3*(1-u)*(1-u)*p1x + 6*(1-u)*u*(p2x-p1x) + 3*u*u*(1-p2x);
+      if (Math.abs(dx) < 1e-6) break; u -= x / dx;
+    }
+    return 3*(1-u)*(1-u)*u*p1y + 3*(1-u)*u*u*p2y + u*u*u;
+  };
+  const ease = bez(.45, 0, .15, 1);
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = performance.now();
+
+  // renvoie l'angle du buste, l'avancée de MERCI (0 → 1) et son opacité
+  function etat(ms) {
+    const k = 100 / $('vitesse').value, a = +$('angle').value;
+    const d = [ARRIVEE, DESCENTE, TENUE, REMONTEE, PAUSE, SORTIE].map(x => x * k);
+    let t = ms % d.reduce((x, y) => x + y);
+    if (t < d[0]) return [0, ease(t / d[0]), Math.min(1, 1.4 * t / d[0])];
+    if ((t -= d[0]) < d[1]) return [a * ease(t / d[1]), 1, 1];
+    if ((t -= d[1]) < d[2]) return [a, 1, 1, t / k];   // 4e valeur : temps passé en bas (ms)
+    if ((t -= d[2]) < d[3]) return [a * (1 - ease(t / d[3])), 1, 1];
+    if ((t -= d[3]) < d[4]) return [0, 1, 1];
+    t -= d[4];
+    return [0, 1, 1 - t / d[5]];
+  }
+  /* ---- Traits de BD ---- */
+  const TETE = {x: 263.65, y: 54.75, r: 29.45};          // le O
+  const TRAITS = {
+    rayons: [14, 21],         // distance des traits de mouvement au-dessus de la tête
+    longueurMax: 13,          // longueur max d'un trait de mouvement (en degrés d'arc)
+    vitesseMax: 0.075,        // vitesse (degrés/ms) à laquelle les traits sont pleins
+    seuil: 0.55,              // en dessous de cette part de la vitesse max, pas de traits : ils ne passent qu'au plus vite
+  };
+  const DIST = Math.hypot(TETE.x - PX, TETE.y - PY), PHI0 = Math.atan2(TETE.y - PY, TETE.x - PX);
+  const pt = (rho, deg) => { const t = PHI0 + deg * Math.PI / 180; return [PX + rho * Math.cos(t), PY + rho * Math.sin(t)]; };
+  const trait = (d1, d2, rho) => { const [x1, y1] = pt(rho, d1), [x2, y2] = pt(rho, d2);
+    return `<path d="M${x1} ${y1} A${rho} ${rho} 0 0 1 ${x2} ${y2}"/>`; };
+
+  function traitsMouvement(a, v) {
+    const f = Math.min(1, Math.max(0, (Math.abs(v) / TRAITS.vitesseMax - TRAITS.seuil) / (1 - TRAITS.seuil)));
+    const g = $('vitesseTraits');
+    if (f < 0.05 || v <= 0) { g.innerHTML = ''; return; }   // traits seulement quand la tête se penche
+    const len = TRAITS.longueurMax * f;
+    g.innerHTML = TRAITS.rayons.map((dr, i) => {
+      const rho = DIST + TETE.r + dr, l = len * (1 - i * 0.3);
+      return v > 0 ? trait(a - l, a - 1, rho) : trait(a + 1, a + l, rho);
+    }).join('');
+    g.setAttribute('opacity', f);
+  }
+  function frame(now) {
+    const e = reduit ? [0, 1, 1] : etat(now - t0);
+    const [a, b, o] = e, r = a * Math.PI / 180;
+    const v = reduit ? 0 : (a - etat(now - t0 - 16)[0]) / 16;   // vitesse de la tête
+    traitsMouvement(a, v);
+    const dx = -DEPART * (1 - b), op = Math.max(0, o);
+    $('merci').setAttribute('transform', `translate(${dx} 0)`);
+    $('merci').setAttribute('opacity', op);
+    const enMouvement = a > 0;   // le I en deux parties seulement pendant le salut
+    $('iEntier').style.display = enMouvement ? 'none' : '';
+    $('jambes').style.display = $('corps').style.display = enMouvement ? '' : 'none';
+    $('buste').setAttribute('transform', `rotate(${a} ${PX} ${PY})`);
+    // creux du dos comblé par un arc, comme une articulation
+    const x2 = PX - W * Math.cos(r), y2 = PY - W * Math.sin(r);
+    $('dos').setAttribute('d', a > 0 ? `M${PX} ${PY} L${L} ${PY + 0.3} L${L} ${PY} A${W} ${W} 0 0 1 ${x2} ${y2} Z` : '');
+    bruitage(now - t0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---- Bruitage : « fffiou » enregistré par Sasha (sons/fffiou-sasha-v2.mp3 : plus aigu, moins de souffle ; intégré ci-dessous) ---- */
+  const SON = {
+    volume: 0.3,       // volume du bruitage (0 → 1)
+    decalage: 220,     // ms après le début de la descente : le pic du son tombe quand la tête va le plus vite
+  };
+  const FFFIOU = 'data:audio/mpeg;base64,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qa1KNQdJH/ijOX9b1usNNZk0PyGMQbU1fhnkOv7E2WshVYky18BFVKZUlOgNL8InEAtnJhgJhySE0wBcaMNGCgFOdASEDU9wQFM4hMkNNQ5OYTOIhMxiIw7BDk4zN1RszMPjC6gNLsQ0CQAMNgSAhIEtPCgLR0GQEQhAwmAjHJ0MhAMvoZDUQZezOReNmzY8HdTe1YMCUk1q6z8NkNr/45HmjkRrMPOkzA8TIwcMjHY4FKzXAqM/OzrI0zoUNDkjzZIWKjDj0z84QTiww6gjADDwwwcCRaasiCrxtXZfJyqZYZ378xAUXhmHZhtpuI0sRk0pvV52zS3sqZDR4WBe1Lj+oAAAdjEpLKnIX24gNBEoS0rol9S6MFrVtKrMqVhqwEzZ4HXlC+l1O0/0BRZmL8yhrzd5HSRd+YazmZh611SOPO8sK8qILyLmcFYq2GFBUMSYRncFipmvGuE6YQiAC05S+L/SVyxCEhsNBOEz0P/7ksTIgaSJTPatc35ckLLc6Z4z0ZVPFoaAARZMcl4xuITMRxNaLUygWTORHMDAoFAqGASBigFqoNbLY0qQpaJmKMq1EjzNAIN0vozi1zBOaPj6Q0quDOknOwHkz6jjis6NihYzQyTXyvNMJEz2SiEjmUBKJBkweLBYTmGgOFwMXqXU1VSKlTX4KZU0d+DAADgVlUTkjvd3ARNWk6YHgLFsQS+B09ZMeWxR/Va7ba5axstKxaOTEQRFEIjUEqPT06VTbbUhdntpBH4IvioAACmajRS7LCkVlvGAaEChUBTdH1wS7q9W4tRLVL4TWg1L1szxoOuwl8hJTpfmgp39mJc+r/T0Mw7GbL6uSw2LU0zHFMi4SkkeWa1UJqTJZIUJBAACmMA8uwXFUBYIZsRynJvsVTdMgll7NGLABE2owdYefAZMatAwJDGYWKgBBpCM3lQkIJjoExNDspFYEwECwMFU3lRNdW2YcFpQB3TMPDcwgHjLqANAiA1NYz32dDQobGjJvhAmGzkZJGZow6iImGNwOZEJ5lIngYPmHhCJB1QZCaj/+5LEaoMjQZTKTPEempGhSYjMZ4Di6IMAZgYCrWqtyLrI5TKRxa5ty/zX3sd6ZvZb5jQUgtgagNgdD4OhG7mGXgWa+VUPnFSTexVKkk1ViV+1KO1pVKOFBQsASAXMsPxPLUyU5JRJHIORqC8HBWNI1EEgFckGZ4vfcedaZgbWRPOrjlMhpE6VMlQk7C9yM+WnSVMhpE5eIRDJBHbVnTAVgk9UBJc4LDEZBw5IYVKFhFz1ptIduHIXFY1M2IrDz+u06LxNhbEgyICSQgKhhBA0sAkQCYSGlkC/KSxfsOZNEgyFwTASRijw6wQLkoCHdLROdUix2CPY/Tsvs9L0PHVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  let ctx = null, tampon = null, actif = false, phasePrec = -1;
+  function phaseA(ms) {
+    const k = 100 / $('vitesse').value;
+    const d = [ARRIVEE, DESCENTE, TENUE, REMONTEE, PAUSE, SORTIE].map(x => x * k);
+    let t = ms % d.reduce((x, y) => x + y);
+    for (let i = 0; i < d.length; i++) { if (t < d[i]) return [i, d[i]]; t -= d[i]; }
+    return [0, d[0]];
+  }
+  function jouer() {
+    const k = $('vitesse').value / 100;   // suit le réglage de vitesse
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = tampon; src.playbackRate.value = Math.min(1.6, Math.max(0.7, k));
+    g.gain.value = SON.volume;
+    src.connect(g).connect(ctx.destination);
+    src.start(ctx.currentTime + SON.decalage / 1000 / k);
+  }
+  function bruitage(ms) {
+    if (reduit) return;
+    const [ph] = phaseA(ms);
+    if (ph !== phasePrec && ph === 1 && actif && tampon) jouer();   // la tête se penche
+    phasePrec = ph;
+  }
+  $('son').addEventListener('click', async () => {
+    try {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const bin = atob(FFFIOU.split(',')[1]), buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        tampon = await ctx.decodeAudioData(buf.buffer);
+      }
+      await ctx.resume();
+      actif = !actif;
+    } catch (e) { actif = false; }
+    $('son').textContent = actif ? 'Son : activé' : 'Son : coupé';
+    $('son').setAttribute('aria-pressed', actif);
+    if (actif) t0 = performance.now();   // rejoue le salut pour l'entendre
+  });
+
+  const rejouer = () => { t0 = performance.now(); };
+  $('rejouer').addEventListener('click', rejouer);
+  $('logo').addEventListener('click', rejouer);
+  $('angle').addEventListener('input', e => $('angleV').textContent = e.target.value + '°');
+  $('vitesse').addEventListener('input', e => { $('vitesseV').textContent = e.target.value + ' %'; rejouer(); });
+}
+</script>
+</body>
+</html>
