@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — essai v5 : la grille des références</title>
+<meta name="claude:search" content="Essai d’interaction pour le site studiomerci : en cliquant sur la face bleu électrique « Nos références », la face bascule vers le spectateur sur sa charnière du bas et se pose, bleue, dans la case du dessous ; à sa place apparaît la case du Prix Médicis, et une grille plate d’une grille plate de carrés à traits fins noirs, qui se dessine autour d’elle avec les références : Prix Médicis (fleur qui tourne), IPFC (trait qui clignote), GRDF, Domaine Les Serrals et le GIF ping-pong ; au survol, un filtre de couleur.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Inter:wght@700&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages ---------- */
+  :root {
+    --bleu: #2650dc;                  /* bleu de la face (repris du schéma) */
+    --cote: min(34vh, 21vw);          /* taille de la face = taille d'une case de la grille */
+    --trait: 1px;                     /* épaisseur des traits de la grille */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; font-family: Poppins, system-ui, sans-serif; overflow: hidden; }
+
+  /* la face « Nos références » : elle bascule d'un demi-tour vers nous, charnière en bas, et se pose dans la case du dessous */
+  .scene { position: fixed; inset: 0; perspective: 1100px; z-index: 2; pointer-events: none; }
+  .face { position: fixed; left: 50%; top: 50%; width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2);
+          transform-style: preserve-3d; pointer-events: auto; }
+  .porte { position: absolute; inset: 0; transform-origin: 50% 100%; transform-style: preserve-3d; transform: rotateX(0deg);
+           transition: transform 1000ms cubic-bezier(.55,0,.25,1); border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+  .porte .recto, .porte .verso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+           background: var(--bleu); color: #fff; display: grid; place-items: center; }
+  .porte .verso { transform: rotateX(180deg); }
+  .porte .recto span { font-size: calc(var(--cote) * .1); font-weight: 500; letter-spacing: -0.03em; }
+  .porte:focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+  .ouvert .porte { transform: rotateX(-180deg); cursor: default; }
+  .ouvert .face { pointer-events: none; }   /* la face retournée laisse passer la souris vers la grille */
+
+  /* la grille plate, construite autour de la face */
+  .grille { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .grille-on .grille { pointer-events: auto; }
+  .case { position: absolute; width: var(--c); height: var(--c);
+          box-shadow: inset calc(var(--trait) * -1) 0 0 #000, inset 0 calc(var(--trait) * -1) 0 #000, calc(var(--trait) * -1) 0 0 #000, 0 calc(var(--trait) * -1) 0 #000;
+          display: grid; place-items: center; color: #000; text-decoration: none;
+          opacity: 0; transition: opacity .35s ease, background .2s, color .2s; }
+  .grille-on .case, .ouvert .case.origine { opacity: 1; }
+  .ouvert .case.origine { transition-delay: 0s !important; }
+  /* ---------- contenu des références ---------- */
+  .case { overflow: hidden; }
+  .case img { display: block; max-width: 100%; }
+  .medicis { display: flex; flex-direction: column; align-items: center; gap: calc(var(--c) * .04); }
+  .medicis img { width: calc(var(--c) * .58); mix-blend-mode: multiply; animation: tourne 14s linear infinite; }
+  .medicis b { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500; font-size: calc(var(--c) * .115); letter-spacing: -0.01em; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  .ipfc { display: flex; align-items: center; gap: calc(var(--c) * .06); font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+          font-weight: 700; font-size: calc(var(--c) * .2); letter-spacing: -0.01em; }
+  .ipfc i { display: block; width: 2px; height: calc(var(--c) * .3); background: #000; animation: clignote 1s steps(1) infinite; }
+  @keyframes clignote { 50% { opacity: 0; } }
+  .grdf img { width: calc(var(--c) * .68); }
+  .serrals img { width: calc(var(--c) * .86); }
+  .pingpong img { width: 100%; height: 100%; object-fit: cover; clip-path: inset(3.4%); transform: scale(1.073); }
+
+  /* ---------- survol ---------- */
+  .filtre { position: absolute; inset: 0; opacity: 0; transition: opacity .25s ease; pointer-events: none;
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--c) * .09); }
+  .filtre span { font-size: calc(var(--c) * .07); font-weight: 500; color: #000; letter-spacing: -0.01em; }
+  .f-bleu .filtre { background: rgba(38, 80, 220, .6); }                 /* filtre bleu à 60 % + « Voir le projet » en noir */
+  .f-rouge .filtre { background: #e52a27; mix-blend-mode: multiply; }   /* filtre rouge #e52a27 en mode Produit */
+  a.case:hover .filtre, a.case:focus-visible .filtre { opacity: 1; }
+  a.case:focus-visible { outline: none; }
+
+  .fermer { position: fixed; right: 20px; top: 20px; z-index: 3; font: inherit; font-size: 14px; background: #fff; color: #000;
+            border: 1px solid #000; border-radius: 999px; padding: 10px 20px; min-height: 44px; cursor: pointer;
+            opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .grille-on .fermer { opacity: 1; pointer-events: auto; }
+  .fermer:hover, .fermer:focus-visible { background: #000; color: #fff; }
+  .indice { position: fixed; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #888; transition: opacity .3s; }
+  .grille-on .indice { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .case, .porte { transition: none !important; } .medicis img, .ipfc i { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="face" id="face">
+    <button class="porte" id="porte" aria-label="Voir nos références">
+      <span class="recto"><span>Nos références</span></span><span class="verso"></span>
+    </button>
+  </div>
+</div>
+<nav class="grille" id="grille" aria-label="Nos références"></nav>
+<button class="fermer" id="fermer">Refermer</button>
+<p class="indice">Cliquer sur la face bleue</p>
+
+<script>
+{
+  /* Références, placées par rapport à la place d'origine de la face : [colonne, ligne, survol, contenu]
+     (0, 0) = la place d'origine de la face (Prix Médicis) ; −1 = une case à gauche ou au-dessus, +1 = à droite ou en dessous.
+     survol : 'rouge' = filtre rouge #e52a27 en mode Produit ; 'bleu' = filtre bleu à 60 % et « Voir le projet » en noir. Repris de la maquette. */
+  const REFERENCES = [
+    [ 0,  0, 'rouge', 'Prix Médicis', '<div class="medicis"><img src="medias/fleur.png" alt=""><b>Prix Médicis</b></div>'],
+    [ 1,  0, 'bleu',  'IPFC',         '<div class="ipfc"><i></i>IPFC</div>'],
+    [ 1,  1, 'bleu',  'GRDF',         '<div class="grdf"><img src="medias/grdf.png" alt="GRDF"></div>'],
+    [ 2, -1, 'bleu',  'Domaine Les Serrals', '<div class="serrals"><img src="medias/serrals.png" alt="Domaine Les Serrals"></div>'],
+    [-1,  0, 'bleu',  'Ping-pong',    '<div class="pingpong" style="position:absolute;inset:0"><img src="medias/ping-pong.gif" alt="Une raquette renvoie une balle de ping-pong"></div>'],
+  ];
+  // la face bleue se pose en (0, 1), juste en dessous
+  const DELAI = 70;   // ms entre deux « anneaux » de cases, en partant de la face
+  const MARGE = 3;    // lignes de cases en plus au-dessus et en dessous de l'écran
+
+  const $ = id => document.getElementById(id);
+  const html = document.documentElement;
+
+  function construire() {
+    const r = $('face').getBoundingClientRect(), c = r.width;
+    const g = $('grille');
+    g.style.setProperty('--c', c + 'px');
+    const c0 = Math.ceil(r.left / c), c1 = Math.ceil((innerWidth - r.right) / c);
+    const l0 = Math.ceil(r.top / c) + MARGE, l1 = Math.ceil((innerHeight - r.bottom) / c) + MARGE;   // des lignes en plus, pour défiler
+    const refs = new Map(REFERENCES.map(r => [r[0] + ',' + r[1], r]));
+    let h = '';
+    for (let y = -l0; y <= l1; y++) for (let x = -c0; x <= c1; x++) {
+      const ref = refs.get(x + ',' + y), d = Math.max(Math.abs(x), Math.abs(y));
+      const style = `left:${r.left + x * c}px;top:${r.top + y * c}px;transition-delay:${d * DELAI}ms,0s,0s`;
+      const origine = x === 0 && y === 0 ? ' origine' : '';
+      if (ref) h += `<a class="case f-${ref[2]}${origine}" href="#" aria-label="${ref[3]}" style="${style}">${ref[4]}` +
+                    `<span class="filtre">${ref[2] === 'bleu' ? '<span>Voir le projet</span>' : ''}</span></a>`;
+      else h += `<div class="case" style="${style}" aria-hidden="true"></div>`;
+    }
+    g.innerHTML = h;
+  }
+  construire();
+  addEventListener('resize', construire);
+
+  // une fois la grille affichée, la molette (ou le doigt) fait défiler la grille et la face ensemble
+  let dy = 0, ty = 0;
+  const bouger = v => {
+    const c = $('face').offsetWidth, lim = c * MARGE;
+    dy = Math.max(-lim, Math.min(lim, v));
+    $('grille').style.transform = $('face').style.transform = `translateY(${dy}px)`;
+  };
+  addEventListener('wheel', e => { if (html.classList.contains('grille-on')) bouger(dy - e.deltaY); }, { passive: true });
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => { if (!html.classList.contains('grille-on')) return;
+    const y = e.touches[0].clientY; bouger(dy + y - ty); ty = y; }, { passive: true });
+
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let minuteur;
+  $('porte').addEventListener('click', () => {
+    if (html.classList.contains('ouvert')) return;
+    html.classList.add('ouvert');                                              // 1. la face bascule, une case blanche apparaît à sa place
+    minuteur = setTimeout(() => html.classList.add('grille-on'), reduit ? 0 : 950);   // 2. la grille se dessine
+  });
+  $('fermer').addEventListener('click', () => {
+    clearTimeout(minuteur); bouger(0);
+    html.classList.remove('grille-on');
+    minuteur = setTimeout(() => html.classList.remove('ouvert'), reduit ? 0 : 500);
+  });
+}
+</script>
+</body>
+</html>
