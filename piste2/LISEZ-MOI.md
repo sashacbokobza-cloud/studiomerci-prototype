@@ -29,3 +29,7 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   contenir toute son animation. Face 2 rouge gant « Manifeste Studiomerci » + bouton Lire (toute la face est un lien, `#manifeste` pour l'instant),
   face 3 bleu électrique « Nos références », face du dessus creuse avec un fin bord blanc et un halo au début de la bascule.
 - **v9** : `piste2/v9/` — comme la v8, avec la base line « votre boîte à idées 100% humain » sous le logo (face 1), en fondu à la fin du salut.
+- **v10** : `piste2/v10/` — comme la v9, et un clic sur la face 3 « Nos références » ouvre la grille des références
+  (essai `essais/references-v15/`, copié dans `piste2/v10/references/`) : la face bascule, la grille se déplie case par case,
+  on s'y déplace à la souris (inclinaison, lumière bleue, élan), la croix referme et rend la main au cube.
+  Les cases de la grille ont la taille du cube.
