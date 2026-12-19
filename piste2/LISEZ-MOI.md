@@ -43,3 +43,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (et plus de modèles 3D à charger). Texture de carton usé sur toutes les faces (fibres, taches, encre un peu passée,
   bords et coins usés), y compris la face bleue de la grille des références.
 - **v14** : `piste2/v14/` — la v13 sans la texture carton (faces en aplats de couleur, face du dessus orange sans scène 3D).
+- **v15** : `piste2/v15/` — la v14 avec une texture de carton ondulé (cannelures verticales et fibres de kraft qui se devinent
+  sous les aplats de couleur ; la face du logo prend un léger ton kraft), y compris sur la face bleue de la grille.
