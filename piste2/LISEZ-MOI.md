@@ -58,3 +58,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v19** : `piste2/v19/` — comme la v18, avec un rendu 3D amélioré : éclairage de studio photo (HDRI Poly Haven, CC0),
   ombres de contact dans les creux (GTAO), ombres plus douces, plastiques laqués (vernis brillant), arêtes arrondies
   (ordinateur, appareil photo, chocolat), et un vrai cerveau anatomique (BodyParts3D © DBCLS, CC BY 4.0, crédité en bas de l'écran).
+- **v20** : `piste2/v20/` — comme la v19, mais dans la grille des références, la case Marie Darrieussecq affiche au survol
+  le GIF de l'eau (fourni par Sasha) en fond, en fondu, derrière le logo.
