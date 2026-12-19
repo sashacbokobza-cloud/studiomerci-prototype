@@ -43,3 +43,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (et plus de modèles 3D à charger). Faces en aplats de couleur, sans texture.
   (Les essais de texture carton v13 et v15 ont été supprimés à la demande de Sasha ; ils restent dans l'historique git, étiquettes piste2-v13 et piste2-v15.)
 
+- **v16** : `piste2/v16/` — la v14 sans l'animation du logo pour le moment : la face 1 affiche directement le logo entier
+  et sa base line (le code du salut reste dans la page, désactivé par `ANIMATION_LOGO = false`).
