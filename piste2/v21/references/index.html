@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — nos références (dans le prototype, piste 2 v11)</title>
+<meta name="claude:search" content="Essai d’interaction pour le site studiomerci : en cliquant sur la face bleu électrique « Nos références », la face bascule vers le spectateur sur sa charnière du bas et se pose, bleue, dans la case du dessous ; à sa place apparaît la case du Prix Médicis, et une grille plate dont chaque case se déplie de la précédente, dans laquelle on se déplace en la faisant glisser à la souris, d’une grille plate de carrés à traits fins noirs, qui se dessine autour d’elle avec les références : Prix Médicis (fleur qui tourne), IPFC (trait qui clignote), GRDF, Domaine Les Serrals et la ventouse ; au survol, un filtre de couleur.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Inter:wght@700&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages ---------- */
+  :root {
+    --bleu: #1f3dff;                  /* bleu électrique de la face 3 du cube */
+    --cote: min(34vh, 21vw);          /* taille de la face = taille d'une case ; le prototype l'aligne sur la taille du cube */
+    --trait: 1px;                     /* épaisseur des traits de la grille */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; font-family: Poppins, system-ui, sans-serif; overflow: hidden; }
+
+  /* la face « Nos références » : elle bascule d'un demi-tour vers nous, charnière en bas, et se pose dans la case du dessous */
+  .scene { position: fixed; inset: 0; perspective: 1100px; z-index: 2; pointer-events: none; }
+  .face { position: fixed; left: 50%; top: 50%; width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2);
+          transform-style: preserve-3d; pointer-events: auto; transition: transform .6s cubic-bezier(.5,0,.15,1); transform-origin: 50% 150%; }
+  .collant .face { z-index: 3; }
+  /* la lumière : un léger dégradé posé sur la grille, qui suit son inclinaison (le côté qui s'éloigne s'assombrit, l'autre s'éclaire) */
+  .lumiere { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
+  .face.efface { opacity: 0; transition: opacity .4s ease; }                 /* le petit carré disparaît en fondu */
+  .face.revient { opacity: 1; transition: opacity .5s ease; }
+  .fondu-origine .case.origine { opacity: 0; transition: opacity .4s ease; }   /* le Prix Médicis s'efface aussi, sans se replier */
+  .face.net, .face.net .porte { transition: none !important; }
+  .porte { position: absolute; inset: 0; transform-origin: 50% 100%; transform-style: preserve-3d; transform: rotateX(0deg);
+           transition: transform 1000ms cubic-bezier(.55,0,.25,1); border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+  .porte .recto, .porte .verso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+           background: var(--bleu); color: #fff; display: grid; place-items: center; }
+  .porte .verso { transform: rotateX(180deg); }
+  .porte .recto > span:first-child { position: relative; z-index: 2; }
+  .porte .recto span { font-size: calc(var(--cote) * .09); line-height: 1.02; font-weight: 500; letter-spacing: -0.035em; }   /* comme la face 3 du cube */
+  .porte:focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+  .ouvert .porte { transform: rotateX(-180deg); cursor: default; }
+  .ouvert .face { pointer-events: none; }   /* la face retournée laisse passer la souris vers la grille */
+
+  /* la grille plate, construite autour de la face */
+  .vue { position: fixed; inset: 0; z-index: 1; perspective: 1600px; pointer-events: none; }
+  .grille-on .vue { pointer-events: auto; cursor: grab; }
+  .vue.glisse { cursor: grabbing; }
+  .grille { position: absolute; inset: 0; transform-style: preserve-3d; }
+  /* chaque case est repliée sur sa voisine (demi-tour autour de leur bord commun), puis se déplie */
+  .case { position: absolute; width: var(--c); height: var(--c); background: #fff;
+          box-shadow: inset calc(var(--trait) * -1) 0 0 #000, inset 0 calc(var(--trait) * -1) 0 #000, calc(var(--trait) * -1) 0 0 #000, 0 calc(var(--trait) * -1) 0 #000;
+          display: grid; place-items: center; color: #000; text-decoration: none;
+          backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          transform-origin: var(--o); transform: var(--plie); visibility: hidden;
+          transition: transform var(--duree) cubic-bezier(.45,0,.25,1), visibility 0s linear var(--duree); }
+  .grille-on .case { transform: none; visibility: visible; transition: transform var(--duree) cubic-bezier(.3,0,.3,1) var(--d), visibility 0s linear var(--d); }
+  .ouvert .case.origine { transform: none; visibility: visible; transition: none; }
+  /* ---------- contenu des références ---------- */
+  .case { overflow: hidden; }
+  .case img { display: block; max-width: 100%; }
+  .medicis { display: flex; flex-direction: column; align-items: center; gap: calc(var(--c) * .04); }
+  .medicis img { width: calc(var(--c) * .58); mix-blend-mode: multiply; animation: tourne 14s linear infinite; }
+  .medicis b { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500; font-size: calc(var(--c) * .115); letter-spacing: -0.01em; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  .ipfc { display: flex; align-items: center; gap: calc(var(--c) * .06); font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+          font-weight: 700; font-size: calc(var(--c) * .2); letter-spacing: -0.01em; }
+  .ipfc i { display: block; width: 2px; height: calc(var(--c) * .3); background: #000; animation: clignote 1s steps(1) infinite; }
+  @keyframes clignote { 50% { opacity: 0; } }
+  .logo img { display: block; height: auto; }
+  /* affiché en noir et blanc, passe en couleur au survol */
+  .logo.nb img { filter: grayscale(1); transition: filter .3s ease; }
+  a.case:hover .logo.nb img, a.case:focus-visible .logo.nb img { filter: none; }
+  /* Collision publique : les lettres de « collision » se soulèvent l'une après l'autre, très vite, de gauche à droite, en boucle */
+  .collision { width: calc(var(--c) * .61); display: flex; flex-direction: column; align-items: center; gap: calc(var(--c) * .61 / 219 * 2); }
+  .collision .haut { --u: calc(var(--c) * .61 / 219); display: flex; width: 100%; height: calc(var(--u) * 31); }
+  .collision .haut i { display: block; height: 100%; width: calc(var(--u) * var(--l)); margin-left: calc(var(--u) * var(--ecart, 0));
+            background: url(medias/collision-haut.png) no-repeat; background-size: calc(var(--u) * 219) 100%;
+            background-position: calc(var(--u) * var(--x) * -1) 0; animation: souleve 2.2s cubic-bezier(.3,0,.3,1) infinite;
+            animation-delay: calc(var(--n) * 60ms); }
+  @keyframes souleve { 0%, 14%, 100% { transform: none; } 6% { transform: translateY(-28%); } }
+  .collision img { width: 100%; display: block; }
+  .serrals img { width: calc(var(--c) * .86); }
+  .ventouse video { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: inset(3.4%); transform: scale(1.073); }
+
+  /* ---------- survol ---------- */
+  .filtre { position: absolute; inset: 0; opacity: 0; transition: opacity .25s ease; pointer-events: none;
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--c) * .09); }
+  .filtre span { font-size: calc(var(--c) * .07); font-weight: 500; color: #000; letter-spacing: -0.01em; }
+  .f-bleu .filtre { background: rgba(38, 80, 220, .6); }                 /* filtre bleu à 60 % + « Voir le projet » en noir */
+  .f-couleur .filtre { display: none; }                                  /* logos en noir et blanc : au survol ils passent seulement en couleur */
+  .f-rouge .filtre { background: #e52a27; mix-blend-mode: multiply; }   /* filtre rouge #e52a27 en mode Produit */
+  a.case:hover .filtre, a.case:focus-visible .filtre { opacity: 1; }
+  /* Marie Darrieussecq : au survol, le GIF d'eau en fond de case, en fondu, derrière le logo */
+  .f-eau .filtre { display: none; }
+  .fond-eau { position: absolute; inset: 0; background: url(medias/eau.gif) center / cover no-repeat; opacity: 0;
+              transition: opacity .35s ease; pointer-events: none; }
+  .f-eau > :not(.fond-eau):not(.filtre) { position: relative; }
+  a.case:hover .fond-eau, a.case:focus-visible .fond-eau { opacity: 1; }
+  a.case:focus-visible { outline: none; }
+
+  /* « Refermer » posé dans le carré bleu (la face retournée, dans la case du dessous) : il suit la grille quand on la déplace */
+  .zone-fermer { position: absolute; left: 0; top: 100%; width: 100%; height: 100%; display: grid; place-items: center;
+                 transform: translateZ(1px); pointer-events: none; }
+  /* la croix : deux traits blancs */
+  .fermer { position: relative; width: calc(var(--cote) * .34); height: calc(var(--cote) * .34); min-width: 44px; min-height: 44px;
+            background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%;
+            opacity: 0; pointer-events: none; transition: opacity .3s, background .2s; }
+  .fermer::before, .fermer::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; margin-top: -1px;
+            background: #fff; transform: rotate(45deg); }
+  .fermer::after { transform: rotate(-45deg); }
+  .collant .fermer::before, .collant .fermer::after { height: 5px; margin-top: -2.5px; }   /* plus épais une fois rétréci */
+  .grille-on .fermer { opacity: 1; pointer-events: auto; }
+  .fermer:hover, .fermer:focus-visible { background: rgba(255,255,255,.15); outline: none; }
+  .indice { position: fixed; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #888; transition: opacity .3s; }
+  .grille-on .indice { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .case, .porte { transition: none !important; } .medicis img, .ipfc i, .collision i { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="face" id="face">
+    <button class="porte" id="porte" aria-label="Voir nos références">
+      <span class="recto"><span>Nos références</span></span><span class="verso"></span>
+    </button>
+    <div class="zone-fermer"><button class="fermer" id="fermer" aria-label="Refermer"></button></div>
+  </div>
+</div>
+<div class="vue" id="vue"><nav class="grille" id="grille" aria-label="Nos références"></nav></div>
+<div class="lumiere" id="lumiere" aria-hidden="true"></div>
+
+<script>
+{
+  /* Références, placées par rapport à la place d'origine de la face : [colonne, ligne, survol, contenu]
+     (0, 0) = la place d'origine de la face (Prix Médicis) ; −1 = une case à gauche ou au-dessus, +1 = à droite ou en dessous.
+     survol : 'rouge' = filtre rouge #e52a27 en mode Produit ; 'bleu' = filtre bleu à 60 % et « Voir le projet » en noir. Repris de la maquette. */
+  const VENTOUSE = '<div class="ventouse" style="position:absolute;inset:0"><video src="medias/ventouse.mp4" autoplay muted loop playsinline aria-label="Une ventouse qui oscille, « GO ! »"></video></div>';
+  const logo = (fichier, nom, largeur, nb) => `<div class="logo${nb ? ' nb' : ''}"><img src="medias/${fichier}" alt="${nom}" style="width:calc(var(--c) * ${largeur})"></div>`;
+  const REFERENCES = [
+    // ligne du dessus
+    [-2, -1, 'couleur', 'La Ligue contre le cancer, comité de Paris', logo('ligue.png', 'La Ligue contre le cancer, comité de Paris', .41, true)],
+    [-1, -1, 'bleu',  'Collision publique', '<div class="collision" aria-hidden="true"><div class="haut"><i style="--x:0;--l:19;--n:0;--ecart:0"></i><i style="--x:27;--l:23;--n:1;--ecart:8"></i><i style="--x:58;--l:17;--n:2;--ecart:8"></i><i style="--x:80;--l:18;--n:3;--ecart:5"></i><i style="--x:107;--l:10;--n:4;--ecart:9"></i><i style="--x:125;--l:13;--n:5;--ecart:8"></i><i style="--x:147;--l:10;--n:6;--ecart:9"></i><i style="--x:165;--l:22;--n:7;--ecart:8"></i><i style="--x:195;--l:24;--n:8;--ecart:8"></i></div><img src="medias/collision-bas.png" alt=""></div>'],
+    [ 0, -1, 'bleu',  'Ventouse',     VENTOUSE],
+    [ 1, -1, 'bleu',  'Les Mots',     logo('mots.png', 'Les Mots', .55)],
+    [ 2, -1, 'couleur', 'Montrouge, Hauts-de-Seine', logo('montrouge.png', 'Montrouge, Hauts-de-Seine', .41, true)],
+    // ligne du Prix Médicis
+    [-2,  0, 'couleur', 'Montrouge Commerces', logo('commerces.png', 'Montrouge Commerces', .65, true)],
+    [-1,  0, 'bleu',  'Primeo Énergie', logo('primeo.png', 'Primeo Énergie', .6)],
+    [ 0,  0, 'rouge', 'Prix Médicis', '<div class="medicis"><img src="medias/fleur.png" alt=""><b>Prix Médicis</b></div>'],
+    [ 1,  0, 'bleu',  'IPFC',         '<div class="ipfc"><i></i>IPFC</div>'],
+    [ 2,  0, 'bleu',  'Ventouse',     VENTOUSE],
+    // ligne du dessous (Marie Darrieussecq est sous le carré bleu tant qu'il n'est pas parti dans le coin)
+    [-2,  1, 'bleu',  'Ventouse',     VENTOUSE],
+    [-1,  1, 'bleu',  'Domaine Les Serrals', '<div class="serrals"><img src="medias/serrals.png" alt="Domaine Les Serrals"></div>'],
+    [ 0,  1, 'eau',   'Marie Darrieussecq', logo('darrieussecq.png', 'Marie Darrieussecq', .64)],
+    [ 1,  1, 'bleu',  'GRDF',         logo('grdf-noir.png', 'GRDF', .53)],
+    [ 2,  1, 'couleur', 'Université Paris-Saclay', logo('saclay.png', 'Université Paris-Saclay', .4, true)],
+  ];
+  // la face bleue se pose en (0, 1), juste en dessous
+  const DUREE = 110;      // ms : temps pour qu'une case se déplie ; la suivante attend qu'elle ait fini (une case à la fois)
+  const DEPART = 450;     // ms après le clic : la grille commence à se déplier pendant que la face bascule
+  const MARGE = 1;        // une seule case vide tout autour des cases remplies
+  const BORDS = {          // les bords de la grille, en cases, par rapport à la place d'origine
+    c0: -Math.min(...REFERENCES.map(r => r[0])) + MARGE, c1: Math.max(...REFERENCES.map(r => r[0])) + MARGE,
+    l0: -Math.min(...REFERENCES.map(r => r[1])) + MARGE, l1: Math.max(...REFERENCES.map(r => r[1])) + MARGE };
+  // on ne peut pas faire glisser la grille au-delà de ses bords (si elle est plus petite que l'écran, elle reste centrée)
+  const borner = (vx, vy) => {
+    const r = $('face'), c = r.offsetWidth, gauche = innerWidth / 2 - c / 2 - BORDS.c0 * c, haut = innerHeight / 2 - c / 2 - BORDS.l0 * c;
+    const larg = (BORDS.c0 + BORDS.c1 + 1) * c, haute = (BORDS.l0 + BORDS.l1 + 1) * c;
+    const b = (v, debut, taille, ecran) => taille <= ecran ? 0 : Math.max(ecran - (debut + taille), Math.min(-debut, v));
+    return [b(vx, gauche, larg, innerWidth), b(vy, haut, haute, innerHeight)];
+  };
+
+  const $ = id => document.getElementById(id);
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let coteFinale = 0, coteDepart = 0, zoomAnim = null;   // tailles des cases : à l'arrivée du dézoom, et celle du cube
+  const html = document.documentElement;
+
+  function construire() {
+    // c : la taille des cases une fois le dézoom fini (sert à savoir quelles cases sont à l'écran)
+    const c = coteFinale || $('face').offsetWidth, r = { left: innerWidth / 2 - c / 2, top: innerHeight / 2 - c / 2 };
+    const g = $('grille');
+    g.style.setProperty('--c', 'var(--cote)');   // les cases suivent la taille de la face, même pendant le dézoom
+    const { c0, c1, l0, l1 } = BORDS;
+    const refs = new Map(REFERENCES.map(r => [r[0] + ',' + r[1], r]));
+    const dedans = (x, y) => x >= -c0 && x <= c1 && y >= -l0 && y <= l1;
+    // une case compte comme visible si au moins un quart de sa largeur et de sa hauteur est à l'écran
+    const visible = (x, y) => r.left + (x + 1) * c > c / 4 && r.left + x * c < innerWidth - c / 4 && r.top + (y + 1) * c > c / 4 && r.top + y * c < innerHeight - c / 4;
+
+    /* l'ordre de dépliage : une spirale partant de la case d'origine, une case à la fois.
+       Chaque case se déplie depuis la case qui la précède sur la spirale (leur bord commun sert de charnière). */
+    const ordre = [[0, 0]];
+    for (let x = 0, y = 0, pas = 1, dir = 0, n = 0; n < 4 * (c0 + c1 + l0 + l1 + 4) ** 2; pas += dir % 2 ? 1 : 0, dir = (dir + 1) % 4) {
+      const [vx, vy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][dir];
+      for (let i = 0; i < pas; i++, n++) { x += vx; y += vy; if (dedans(x, y)) ordre.push([x, y]); }
+      if (ordre.length >= (c0 + c1 + 1) * (l0 + l1 + 1)) break;
+    }
+    const rangDe = new Map(ordre.map(([x, y], i) => [x + ',' + y, i]));
+    let t = 0, fin = 0;
+    const infos = new Map();
+    ordre.forEach(([x, y], i) => {
+      // la charnière : la case précédente si elle touche, sinon une voisine déjà dépliée
+      let px, py;
+      const voisines = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => rangDe.has(a + ',' + b) && rangDe.get(a + ',' + b) < i);
+      const prec = ordre[i - 1];
+      if (prec && Math.abs(prec[0] - x) + Math.abs(prec[1] - y) === 1) [px, py] = prec;
+      else if (voisines.length) [px, py] = voisines.sort((a, b) => rangDe.get(b[0] + ',' + b[1]) - rangDe.get(a[0] + ',' + a[1]))[0];
+      let o = 'center', plie = 'none';
+      if (px !== undefined) {
+        if (px < x) { o = 'left center'; plie = 'rotateY(-180deg)'; }
+        else if (px > x) { o = 'right center'; plie = 'rotateY(180deg)'; }
+        else if (py < y) { o = 'center top'; plie = 'rotateX(180deg)'; }
+        else { o = 'center bottom'; plie = 'rotateX(-180deg)'; }
+      }
+      // la case de la face bleue (0, 1) et les cases hors de l'écran ne prennent pas de temps
+      const montre = i > 0 && visible(x, y) && !(x === 0 && y === 1);
+      infos.set(x + ',' + y, { o, plie, d: montre ? t : null });
+      if (montre) { t += DUREE; fin = t; }
+    });
+    let h = '';
+    for (let y = -l0; y <= l1; y++) for (let x = -c0; x <= c1; x++) {
+      const ref = refs.get(x + ',' + y), inf = infos.get(x + ',' + y);
+      const style = `left:calc(50vw + var(--c) * ${x - .5});top:calc(50vh + var(--c) * ${y - .5});--o:${inf.o};--plie:${inf.plie};` +
+                    (inf.d === null ? `--duree:0ms;--d:${fin}ms` : `--duree:${DUREE}ms;--d:${inf.d}ms`);
+      const origine = x === 0 && y === 0 ? ' origine' : '';
+      if (ref) h += `<a class="case f-${ref[2]}${origine}" href="#" aria-label="${ref[3]}" style="${style}">${ref[2] === 'eau' ? '<span class="fond-eau"></span>' : ''}${ref[4]}` +
+                    `<span class="filtre">${ref[2] === 'bleu' ? '<span>Voir le projet</span>' : ''}</span></a>`;
+      else h += `<div class="case" style="${style}" aria-hidden="true"></div>`;
+    }
+    g.innerHTML = h;
+  }
+  construire();
+  addEventListener('resize', construire);
+
+  // se déplacer dans la grille : en la faisant glisser à la souris (ou au doigt), ou à la molette / au pavé tactile
+  let dx = 0, dy = 0, glisse = null, aBouge = false;
+  const bouger = (vx, vy) => {
+    [dx, dy] = borner(vx, vy);
+    poser();
+    relancer();
+    if ((dx || dy) && !html.classList.contains('collant')) coller();
+  };
+  // dès qu'on fait glisser la grille, le carré bleu « Refermer » se détache et reste collé en bas de l'écran
+  /* pendant le glissement, la grille s'incline légèrement dans l'espace selon la vitesse ; à l'arrêt elle revient droite */
+  const INCLINE = 0.5, INCLINE_MAX = 15;   // degrés par pixel de vitesse, et au plus
+  const FREIN = 0.965;  // après le lâcher, la grille garde son élan : à chaque image elle garde 96,5 % de sa vitesse (fin plus longue et plus douce)
+  let elanX = 0, elanY = 0, vitX = 0, vitY = 0, tAvant = 0;
+  let rx = 0, ry = 0, cibleX = 0, cibleY = 0, dxAvant = 0, dyAvant = 0, boucle = null;
+  const LUMIERE = 0.3;    // ombre la plus forte, à 15° d'inclinaison ; l'ombre est du bleu électrique de la face (#2650dc)
+  const poser = () => {
+    $('grille').style.transform = `translate(${dx}px, ${dy}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    // rotateY > 0 : le bord droit s'éloigne ; rotateX > 0 : le bord du haut s'éloigne. Le dégradé va du côté proche (clair) au côté lointain (sombre).
+    const n = Math.hypot(rx, ry), l = $('lumiere');
+    if (n < 0.05) { l.style.opacity = 0; return; }
+    const angle = Math.atan2(ry, rx) * 180 / Math.PI;
+    l.style.opacity = Math.min(1, n / INCLINE_MAX);
+    l.style.background = `linear-gradient(${angle}deg, rgba(255,255,255,${LUMIERE * .4}) 0%, rgba(38,80,220,0) 15%, rgba(38,80,220,${LUMIERE * .35}) 55%, rgba(38,80,220,${LUMIERE}) 100%)`;
+  };
+  const pencher = () => {
+    if (elanX || elanY) {                                   // la grille continue un peu sur sa lancée, puis s'arrête
+      elanX *= FREIN; elanY *= FREIN;
+      if (Math.hypot(elanX, elanY) < 0.05) elanX = elanY = 0;
+      const [nx, ny] = borner(dx + elanX, dy + elanY);
+      if (nx === dx) elanX = 0; if (ny === dy) elanY = 0;    // bord atteint
+      dx = nx; dy = ny;
+    }
+    const vx = dx - dxAvant, vy = dy - dyAvant; dxAvant = dx; dyAvant = dy;
+    const borne = v => Math.max(-INCLINE_MAX, Math.min(INCLINE_MAX, v));
+    cibleY = cibleY * 0.6 + borne(vx * INCLINE) * 0.4;      // vers la droite : la grille tourne autour de l'axe vertical
+    cibleX = cibleX * 0.6 + borne(-vy * INCLINE) * 0.4;     // vers le bas : autour de l'axe horizontal
+    const suivi = glisse ? 0.3 : 0.07;                      // une fois la souris lâchée, la grille se redresse lentement
+    rx += (cibleX - rx) * suivi; ry += (cibleY - ry) * suivi;
+    poser();
+    if (elanX || elanY || Math.abs(rx) + Math.abs(ry) + Math.abs(vx) + Math.abs(vy) > 0.01) boucle = requestAnimationFrame(pencher);
+    else { rx = ry = cibleX = cibleY = 0; poser(); boucle = null; }
+  };
+  const relancer = () => { if (!boucle && !reduit) boucle = requestAnimationFrame(pencher); };
+  const PETIT = 0.4;   // taille du carré une fois rétréci, par rapport à une case
+  const coller = () => {
+    const c = $('face').offsetWidth, s = c * PETIT;
+    // le carré bleu (centre en innerWidth/2, innerHeight/2 + c) rétrécit et vient se coller au coin en bas à droite de l'écran
+    const tx = innerWidth - s / 2 - innerWidth / 2, ty = innerHeight - s / 2 - (innerHeight / 2 + c);
+    html.classList.add('collant');
+    $('face').style.transform = `translate(${tx}px, ${ty}px) scale(${PETIT})`;
+  };
+  addEventListener('wheel', e => { if (html.classList.contains('grille-on')) bouger(dx - e.deltaX, dy - e.deltaY); }, { passive: true });
+  $('vue').addEventListener('pointerdown', e => {
+    if (!html.classList.contains('grille-on')) return;
+    glisse = { x: e.clientX - dx, y: e.clientY - dy, x0: e.clientX, y0: e.clientY }; aBouge = false;
+    elanX = elanY = vitX = vitY = 0; tAvant = e.timeStamp;
+  });
+  addEventListener('pointermove', e => {
+    if (!glisse) return;
+    if (Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) > 5) { aBouge = true; $('vue').classList.add('glisse'); }
+    if (aBouge) {
+      const ax = dx, ay = dy, dt = Math.max(1, e.timeStamp - tAvant); tAvant = e.timeStamp;
+      bouger(e.clientX - glisse.x, e.clientY - glisse.y);
+      // vitesse de la main, en pixels par image (16 ms), lissée
+      vitX = vitX * 0.5 + (dx - ax) / dt * 16 * 0.5; vitY = vitY * 0.5 + (dy - ay) / dt * 16 * 0.5;
+    }
+  });
+  addEventListener('pointerup', e => {
+    // on vient de lâcher en mouvement : la grille poursuit sur sa lancée
+    if (glisse && aBouge && !reduit && e.timeStamp - tAvant < 120) { elanX = vitX; elanY = vitY; relancer(); }
+    glisse = null; $('vue').classList.remove('glisse');
+  });
+  // un glissé ne compte pas comme un clic sur une référence
+  $('grille').addEventListener('click', e => { if (aBouge) { e.preventDefault(); aBouge = false; } }, true);
+  $('grille').addEventListener('dragstart', e => e.preventDefault());
+  $('vue').style.touchAction = 'none';
+
+  let minuteur;
+  $('porte').addEventListener('click', () => {
+    if (html.classList.contains('ouvert')) return;
+    html.classList.add('ouvert');                                              // 1. la face bascule, une case blanche apparaît à sa place
+    minuteur = setTimeout(() => html.classList.add('grille-on'), reduit ? 0 : DEPART);   // 2. la grille se déplie, case après case
+  });
+  /* ---------- dans le prototype : la page du cube pilote cette grille ----------
+     « ouvrir » (avec la taille du cube) : la face se cale sur la face 3 du cube et s'ouvre ;
+     une fois refermée, on prévient la page pour qu'elle rende la main au cube. */
+  /* le dézoom : pendant que la grille se déplie, les cases rapetissent pour qu'on en voie trois et demie en largeur
+     (une entière au milieu, une de chaque côté, et un quart de case coupé par chaque bord de l'écran) */
+  const CASES_EN_LARGEUR = 3.5, DEZOOM = 1700;   // ms
+  const fixerCote = v => document.documentElement.style.setProperty('--cote', v + 'px');
+  const zoomer = (de, vers, duree) => {
+    cancelAnimationFrame(zoomAnim);
+    if (reduit || !duree) { fixerCote(vers); return; }
+    const t0 = performance.now();
+    const pas = now => {
+      const t = Math.min(1, (now - t0) / duree), e = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // lent, rapide, lent
+      fixerCote(de + (vers - de) * e);
+      if (t < 1) zoomAnim = requestAnimationFrame(pas);
+    };
+    zoomAnim = requestAnimationFrame(pas);
+  };
+  const prevenir = attente => setTimeout(() => parent.postMessage({ references: 'fermee' }, '*'), attente);
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data || e.data.references !== 'ouvrir') return;
+    coteDepart = e.data.cote; coteFinale = innerWidth / CASES_EN_LARGEUR;
+    fixerCote(coteDepart);
+    construire(); bouger(0, 0);
+    requestAnimationFrame(() => { $('porte').click(); zoomer(coteDepart, coteFinale, DEZOOM); });
+  });
+  parent.postMessage({ references: 'prete' }, '*');
+
+  $('fermer').addEventListener('click', () => {
+    clearTimeout(minuteur);
+    const face = $('face');
+    if (!html.classList.contains('collant')) {             // encore dans la grille : la face se rabat comme avant
+      bouger(0, 0); html.classList.remove('grille-on');
+      if (coteDepart) zoomer(coteFinale, coteDepart, 900);   // on revient à la taille du cube
+      minuteur = setTimeout(() => { html.classList.remove('ouvert'); prevenir(reduit ? 0 : 1050); }, reduit ? 0 : 500);
+      return;
+    }
+    // petit carré en bas à droite : il disparaît simplement en fondu, la grille se replie,
+    // puis la face « Nos références » réapparaît en fondu à sa place
+    face.classList.add('efface'); html.classList.add('fondu-origine');
+    html.classList.remove('grille-on');
+    minuteur = setTimeout(() => {
+      face.classList.add('net');
+      html.classList.remove('collant', 'ouvert', 'fondu-origine'); face.style.transform = '';
+      if (coteDepart) zoomer(0, coteDepart, 0);              // la face revient à la taille du cube, sans qu'on le voie
+      dx = dy = 0; poser();
+      void face.offsetWidth;
+      face.classList.remove('net', 'efface'); face.classList.add('revient');
+      minuteur = setTimeout(() => { face.classList.remove('revient'); prevenir(0); }, 600);
+    }, reduit ? 0 : 600);
+  });
+}
+</script>
+</body>
+</html>
