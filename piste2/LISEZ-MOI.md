@@ -45,3 +45,10 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 
 - **v16** : `piste2/v16/` — la v14 sans l'animation du logo pour le moment : la face 1 affiche directement le logo entier
   et sa base line (le code du salut reste dans la page, désactivé par `ANIMATION_LOGO = false`).
+- **v17** : `piste2/v17/` — la v16, et un clic sur « Dans la boîte » (face du dessus) l'ouvre comme une porte, charnière à gauche :
+  d'abord timidement, elle hésite, puis grand ouvert d'un coup. On voit l'intérieur en 3D (parois blanches, sans fond, qui se perd
+  dans le brouillard) avec 13 objets qui flottent : banane, ventouse, ordinateur fermé, ciseaux, tubes de peinture, raquette,
+  boule à neige, appareil photo, cerveau, œil (il suit la souris), feuilles de croquis, pinces à linge, barres de chocolat.
+  Clic dans la boîte : le premier objet sort et se pose sur le côté ; clic sur un objet sorti : il retourne au fond.
+  Quand les places autour sont prises, le plus ancien rentre tout seul : la boîte ne se vide jamais. Croix orange en bas à droite
+  (ou Échap) pour tout ranger et refermer. Code : `piste2/v17/js/boite.js` (Three.js).
