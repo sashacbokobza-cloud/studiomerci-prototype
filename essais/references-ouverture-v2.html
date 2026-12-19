@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — essai v2 : « Nos références » en grille</title>
+<meta name="claude:search" content="Essai d’interaction pour le site studiomerci : en cliquant sur la face bleu électrique « Nos références », la face reste en place et devient une case d’une grille plate de carrés à traits fins noirs, qui se dessine autour d’elle avec les références.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages ---------- */
+  :root {
+    --bleu: #2650dc;                  /* bleu de la face (repris du schéma) */
+    --cote: min(34vh, 21vw);          /* taille de la face = taille d'une case de la grille */
+    --trait: 1px;                     /* épaisseur des traits de la grille */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; font-family: Poppins, system-ui, sans-serif; overflow: hidden; }
+
+  /* la face « Nos références » : elle ne bouge pas */
+  .face { position: fixed; left: 50%; top: 50%; width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2);
+          background: var(--bleu); color: #fff; border: 0; padding: 0; font: inherit; cursor: pointer; z-index: 2; display: grid; place-items: center; }
+  .face span { font-size: calc(var(--cote) * .1); font-weight: 500; letter-spacing: -0.03em; transition: opacity .4s ease; }
+  .face:focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+  .grille-on .face { cursor: default; }
+  .grille-on .face span { opacity: 0; }
+
+  /* la grille plate, construite autour de la face */
+  .grille { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .grille-on .grille { pointer-events: auto; }
+  .case { position: absolute; width: var(--c); height: var(--c);
+          box-shadow: inset calc(var(--trait) * -1) 0 0 #000, inset 0 calc(var(--trait) * -1) 0 #000, calc(var(--trait) * -1) 0 0 #000, 0 calc(var(--trait) * -1) 0 #000;
+          display: grid; place-items: center; color: #000; text-decoration: none;
+          opacity: 0; transition: opacity .35s ease, background .2s, color .2s; }
+  .grille-on .case { opacity: 1; }
+  .case .ref { font-size: calc(var(--c) * .14); font-weight: 500; letter-spacing: -0.02em; }
+  a.case:hover, a.case:focus-visible { background: #000; color: #fff; outline: none; }
+
+  .fermer { position: fixed; right: 20px; top: 20px; z-index: 3; font: inherit; font-size: 14px; background: #fff; color: #000;
+            border: 1px solid #000; border-radius: 999px; padding: 10px 20px; min-height: 44px; cursor: pointer;
+            opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .grille-on .fermer { opacity: 1; pointer-events: auto; }
+  .fermer:hover, .fermer:focus-visible { background: #000; color: #fff; }
+  .indice { position: fixed; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #888; transition: opacity .3s; }
+  .grille-on .indice { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .case, .face span { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<button class="face" id="face" aria-label="Voir nos références"><span>Nos références</span></button>
+<nav class="grille" id="grille" aria-label="Nos références"></nav>
+<button class="fermer" id="fermer">Refermer</button>
+<p class="indice">Cliquer sur la face bleue</p>
+
+<script>
+{
+  /* Références, placées par rapport à la face bleue : [colonne, ligne, nom]
+     (0, 0) = la face bleue ; −1 = une case à gauche ou au-dessus, +1 = à droite ou en dessous. Repris du schéma. */
+  const REFERENCES = [
+    [ 1, -1, 'Ref 1'],
+    [-1,  0, 'Ref 2'],
+    [ 0, -1, 'Ref 3'],
+    [-1, -2, 'Ref 4'],
+    [-2, -1, 'Ref 5'],
+  ];
+  const DELAI = 70;   // ms entre deux « anneaux » de cases, en partant de la face
+  const MARGE = 3;    // lignes de cases en plus au-dessus et en dessous de l'écran
+
+  const $ = id => document.getElementById(id);
+  const html = document.documentElement;
+
+  function construire() {
+    const r = $('face').getBoundingClientRect(), c = r.width;
+    const g = $('grille');
+    g.style.setProperty('--c', c + 'px');
+    const c0 = Math.ceil(r.left / c), c1 = Math.ceil((innerWidth - r.right) / c);
+    const l0 = Math.ceil(r.top / c) + MARGE, l1 = Math.ceil((innerHeight - r.bottom) / c) + MARGE;   // des lignes en plus, pour défiler
+    const refs = new Map(REFERENCES.map(([x, y, nom]) => [x + ',' + y, nom]));
+    let h = '';
+    for (let y = -l0; y <= l1; y++) for (let x = -c0; x <= c1; x++) {
+      const nom = refs.get(x + ',' + y), d = Math.max(Math.abs(x), Math.abs(y));
+      const style = `left:${r.left + x * c}px;top:${r.top + y * c}px;transition-delay:${d * DELAI}ms,0s,0s`;
+      if (x === 0 && y === 0) h += `<div class="case" style="${style}"></div>`;   // le cadre autour de la face bleue
+      else if (nom) h += `<a class="case" href="#" style="${style}"><span class="ref">${nom}</span></a>`;
+      else h += `<div class="case" style="${style}" aria-hidden="true"></div>`;
+    }
+    g.innerHTML = h;
+  }
+  construire();
+  addEventListener('resize', construire);
+
+  // une fois la grille affichée, la molette (ou le doigt) fait défiler la grille et la face ensemble
+  let dy = 0, ty = 0;
+  const bouger = v => {
+    const c = $('face').offsetWidth, lim = c * MARGE;
+    dy = Math.max(-lim, Math.min(lim, v));
+    $('grille').style.transform = $('face').style.transform = `translateY(${dy}px)`;
+  };
+  addEventListener('wheel', e => { if (html.classList.contains('grille-on')) bouger(dy - e.deltaY); }, { passive: true });
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => { if (!html.classList.contains('grille-on')) return;
+    const y = e.touches[0].clientY; bouger(dy + y - ty); ty = y; }, { passive: true });
+
+  $('face').addEventListener('click', () => html.classList.add('grille-on'));
+  $('fermer').addEventListener('click', () => { html.classList.remove('grille-on'); bouger(0); });
+}
+</script>
+</body>
+</html>
