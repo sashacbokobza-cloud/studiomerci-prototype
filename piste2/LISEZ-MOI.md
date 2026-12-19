@@ -73,3 +73,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v26** : `piste2/v26/` — comme la v25, mais un clic sur une référence fait grandir sa case, en repoussant toute la grille,
   jusqu'à remplir l'écran (liseré noir tout autour). Dedans : titre, croix pour fermer, diaporama de 3 diapositives
   (image + texte, lien du site), flèches et compteur ; contenu provisoire. Glisser, la molette ou Échap : la case reprend sa taille.
+- **v27** : `piste2/v27/` — comme la v26, mais dans la case agrandie, la croix est à gauche du titre,
+  et la pagination (1 / 3) est entre les deux flèches.
