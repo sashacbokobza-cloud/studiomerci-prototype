@@ -55,3 +55,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v18** : `piste2/v18/` — comme la v17, mais quand la porte s'ouvre, tous les objets jaillissent d'un coup comme des confettis
   et flottent dans l'écran (ils dérivent et rebondissent sur les bords). Glisser un objet le fait tourner (avec de l'élan) ;
   un clic l'amène au premier plan, en grand ; re-clic ou clic dans le vide : il retourne flotter. La croix range tout et referme.
+- **v19** : `piste2/v19/` — comme la v18, avec un rendu 3D amélioré : éclairage de studio photo (HDRI Poly Haven, CC0),
+  ombres de contact dans les creux (GTAO), ombres plus douces, plastiques laqués (vernis brillant), arêtes arrondies
+  (ordinateur, appareil photo, chocolat), et un vrai cerveau anatomique (BodyParts3D © DBCLS, CC BY 4.0, crédité en bas de l'écran).
