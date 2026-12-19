@@ -20,3 +20,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   le bouton « Défiler » apparaît (et le scroll se débloque) dès que la tête du O est penchée.
 - **v5** : `piste2/v5/index.html` — pendant l'animation du logo, un pourcentage et une barre noire suivent le chargement réel
   des médias (GIF, vidéo) et des polices. « Défiler » n'apparaît que lorsque la tête est penchée ET le site chargé.
+- **v6** : `piste2/v6/index.html` — comme la v5, mais le bouton « Défiler » reste affiché tout du long du site.
