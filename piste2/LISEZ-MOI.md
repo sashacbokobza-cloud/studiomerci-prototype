@@ -33,3 +33,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (essai `essais/references-v15/`, copié dans `piste2/v10/references/`) : la face bascule, la grille se déplie case par case,
   on s'y déplace à la souris (inclinaison, lumière bleue, élan), la croix referme et rend la main au cube.
   Les cases de la grille ont la taille du cube.
+- **v11** : `piste2/v11/` — comme la v10, avec un léger voile noir en fondu lent au survol des faces 2 et 3, et un dézoom
+  pendant que la grille se déplie : on finit avec trois cases et demie en largeur (un quart de case coupé de chaque côté).
