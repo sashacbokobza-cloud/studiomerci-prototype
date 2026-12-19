@@ -25,3 +25,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   Après la face 3, elle bascule de haut en bas : sa face du dessus montre la « scène 2 », un univers 3D très coloré (`js/scene2.js`,
   avec les modèles de `models/`), dans lequel on entre puis on avance au scroll jusqu'au laptop dont l'écran s'allume.
   Si le site n'est pas chargé à la fin du salut, le I salue de nouveau en attendant. Le chargement compte aussi les modèles 3D.
+- **v8** : `piste2/v8/` — plus d'effets de souris. Vrai cube (hauteur = largeur = profondeur), 1,6 fois plus large que le logo pour
+  contenir toute son animation. Face 2 rouge gant « Manifeste Studiomerci » + bouton Lire (toute la face est un lien, `#manifeste` pour l'instant),
+  face 3 bleu électrique « Nos références », face du dessus creuse avec un fin bord blanc et un halo au début de la bascule.
