@@ -62,3 +62,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   le GIF de l'eau (fourni par Sasha) en fond, en fondu, derrière le logo.
 - **v21** : `piste2/v21/` — comme la v20, mais dans la grille des références, les cases du GIF ping-pong montrent
   la vidéo de la ventouse (« GO ! », reprise des premières versions de la piste 2).
+- **v22** : `piste2/v22/` — comme la v21, mais au survol de la case Domaine Les Serrals, la bouteille de vin qui oscille
+  (GIF fourni par Sasha, converti en petite vidéo carrée) remplace le logo, en fondu.
