@@ -6,3 +6,10 @@ puis l'étymologie tapée de la même façon.
 
 Tout est dans `index.html` : le rythme du scroll se règle dans `TIMING`, la taille et l'opacité de la définition rangée dans `DEF_PETITE`.
 La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
+
+## Versions
+
+- **v1** : `piste2/index.html`
+- **v2** : `piste2/v2/index.html` — même déroulé, avec en entrée l'animation du logo (essai v14 retenu, angle 22°, vitesse 50 %) :
+  STUDIO apparaît en fondu, MERCI glisse de la gauche, le I salue (le O fait la tête), puis on reste sur le logo entier.
+  Le scroll est bloqué pendant l'intro ; le bouton « Défiler » apparaît à la fin. Réglages en tête du dernier script (`ANGLE`, `VITESSE`, `FONDU_STUDIO`).
