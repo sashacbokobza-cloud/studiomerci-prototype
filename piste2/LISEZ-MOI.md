@@ -64,3 +64,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   la vidéo de la ventouse (« GO ! », reprise des premières versions de la piste 2).
 - **v22** : `piste2/v22/` — comme la v21, mais au survol de la case Domaine Les Serrals, la bouteille de vin qui oscille
   (GIF fourni par Sasha, converti en petite vidéo carrée) remplace le logo, en fondu.
+- **v23** : `piste2/v23/` — comme la v22, mais les trois cases vidéo de la grille montrent chacune autre chose :
+  le ping-pong (en haut), la ventouse « GO ! » (à droite) et le gant « Présent ! » (en bas à gauche).
