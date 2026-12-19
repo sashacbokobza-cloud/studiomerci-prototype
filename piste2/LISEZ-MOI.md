@@ -28,3 +28,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v8** : `piste2/v8/` — plus d'effets de souris. Vrai cube (hauteur = largeur = profondeur), 1,6 fois plus large que le logo pour
   contenir toute son animation. Face 2 rouge gant « Manifeste Studiomerci » + bouton Lire (toute la face est un lien, `#manifeste` pour l'instant),
   face 3 bleu électrique « Nos références », face du dessus creuse avec un fin bord blanc et un halo au début de la bascule.
+- **v9** : `piste2/v9/` — comme la v8, avec la base line « votre boîte à idées 100% humain » sous le logo (face 1), en fondu à la fin du salut.
