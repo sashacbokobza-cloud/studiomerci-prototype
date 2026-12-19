@@ -52,3 +52,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   Clic dans la boîte : le premier objet sort et se pose sur le côté ; clic sur un objet sorti : il retourne au fond.
   Quand les places autour sont prises, le plus ancien rentre tout seul : la boîte ne se vide jamais. Croix orange en bas à droite
   (ou Échap) pour tout ranger et refermer. Code : `piste2/v17/js/boite.js` (Three.js).
+- **v18** : `piste2/v18/` — comme la v17, mais quand la porte s'ouvre, tous les objets jaillissent d'un coup comme des confettis
+  et flottent dans l'écran (ils dérivent et rebondissent sur les bords). Glisser un objet le fait tourner (avec de l'élan) ;
+  un clic l'amène au premier plan, en grand ; re-clic ou clic dans le vide : il retourne flotter. La croix range tout et referme.
