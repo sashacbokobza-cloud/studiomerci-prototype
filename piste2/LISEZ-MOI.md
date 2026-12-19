@@ -35,3 +35,7 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   Les cases de la grille ont la taille du cube.
 - **v11** : `piste2/v11/` — comme la v10, avec un léger voile noir en fondu lent au survol des faces 2 et 3, et un dézoom
   pendant que la grille se déplie : on finit avec trois cases et demie en largeur (un quart de case coupé de chaque côté).
+- **v12** : `piste2/v12/` — plus de scroll de page ni d'entrée dans la face du dessus (pour l'instant). La boîte se tourne
+  à la souris (glisser, elle se pose sur la face la plus proche), à la molette, aux flèches du clavier ou par le menu.
+  Six faces = six rubriques du menu : Accueil (logo), Manifeste (rouge), Nos références (bleu, ouvre la grille),
+  Qui sommes-nous (jaune banane, à gauche du logo), Contact (vert ping-pong, dessous), Dans la boîte (dessus creux, univers 3D).
