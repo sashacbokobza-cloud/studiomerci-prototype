@@ -68,3 +68,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   le ping-pong (en haut), la ventouse « GO ! » (à droite) et le gant « Présent ! » (en bas à gauche).
 - **v24** : `piste2/v24/` — comme la v23, mais le liseré noir des cases reste visible par-dessus les images, GIF et vidéos
   (il disparaissait au survol des Serrals et autour des vidéos).
+- **v25** : `piste2/v25/` — comme la v24, mais le logo STUDIOMERCI est effacé des vidéos ping-pong, ventouse et gant
+  (le GIF ping-pong est devenu une vidéo), et au survol de Marie Darrieussecq, le nom s'efface en fondu : il ne reste que l'eau.
