@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — essai : ouverture de « Nos références »</title>
+<meta name="claude:search" content="Essai d’interaction pour le site studiomerci : la face bleu électrique « Nos références » d’un cube s’ouvre vers le spectateur en pivotant comme un abattant, puis l’interface devient plate avec une grille de carrés pour les références.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages ---------- */
+  :root {
+    --bleu: #1f3dff;          /* bleu électrique de la face */
+    --bleu-fonce: #1630d6;    /* intérieur de la boîte */
+    --cote: min(72vh, 86vw);  /* taille du cube */
+    --duree-ouverture: 900ms;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; font-family: Poppins, system-ui, sans-serif; overflow: hidden; }
+
+  /* ---------- Le cube ---------- */
+  .scene { position: fixed; inset: 0; perspective: 1400px; display: grid; place-items: center;
+           transition: transform 900ms cubic-bezier(.6,0,.2,1), opacity 600ms ease; }
+  .cube { position: relative; width: var(--cote); height: var(--cote); transform-style: preserve-3d;
+          transform: translateZ(calc(var(--cote) / -2)); }
+  .paroi { position: absolute; inset: 0; background: var(--bleu-fonce); }
+  /* parois intérieures, vues par l'ouverture */
+  .fond   { transform: translateZ(calc(var(--cote) / -2)); background: #1128b8; }
+  .gauche { transform: rotateY(90deg)  translateZ(calc(var(--cote) / -2)); background: linear-gradient(90deg, #0f25ad, #1932e0); }
+  .droite { transform: rotateY(-90deg) translateZ(calc(var(--cote) / -2)); background: linear-gradient(-90deg, #0f25ad, #1932e0); }
+  .haut   { transform: rotateX(-90deg) translateZ(calc(var(--cote) / -2)); background: linear-gradient(180deg, #0c1f95, #1830d8); }
+  .bas    { transform: rotateX(90deg)  translateZ(calc(var(--cote) / -2)); background: linear-gradient(0deg, #2443ff, #1932e0); }
+
+  /* la face « Nos références » : un abattant qui pivote vers nous, charnière en bas */
+  .porte { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%;
+           transform: translateZ(calc(var(--cote) / 2)) rotateX(0deg);
+           transition: transform var(--duree-ouverture) cubic-bezier(.55,0,.25,1); cursor: pointer; }
+  .porte .recto, .porte .verso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+           display: grid; place-items: center; }
+  .porte .recto { background: var(--bleu); color: #fff; border: 0; padding: 0; font: inherit; width: 100%; cursor: pointer; }
+  .porte .recto h2 { margin: 0; font-size: calc(var(--cote) * .09); font-weight: 500; letter-spacing: -0.035em; }
+  .porte .recto:focus-visible { outline: 3px solid #fff; outline-offset: -12px; }
+  .porte .verso { transform: rotateX(180deg); background: #2a47ff; }
+  .ouvert .porte { transform: translateZ(calc(var(--cote) / 2)) rotateX(-100deg); }
+
+  /* passage au « flat » : on plonge dans la boîte */
+  .plat .scene { transform: scale(3.2); opacity: 0; pointer-events: none; }
+
+  /* ---------- L'interface plate ---------- */
+  .flat { position: fixed; inset: 0; background: var(--bleu); color: #fff; overflow-y: auto;
+          padding: clamp(24px, 5vw, 64px); opacity: 0; pointer-events: none; transition: opacity 500ms ease 250ms; }
+  .plat .flat { opacity: 1; pointer-events: auto; }
+  .flat header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(24px, 4vw, 48px); }
+  .flat h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+  .fermer { font: inherit; font-size: 14px; color: #fff; background: none; border: 1.5px solid #fff; border-radius: 999px;
+            padding: 10px 20px; min-height: 44px; cursor: pointer; }
+  .fermer:hover, .fermer:focus-visible { background: #fff; color: var(--bleu); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .carre { aspect-ratio: 1; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.35); display: flex; flex-direction: column;
+           justify-content: space-between; padding: 16px; color: #fff; text-decoration: none;
+           opacity: 0; transform: translateY(18px) scale(.96); transition: opacity 450ms ease, transform 450ms cubic-bezier(.2,.7,.2,1), background .25s, color .25s; }
+  .plat .carre { opacity: 1; transform: none; }
+  .carre:hover, .carre:focus-visible { background: #fff; color: var(--bleu); }
+  .carre .num { font-size: 13px; opacity: .8; }
+  .carre .nom { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .note { margin-top: 24px; font-size: 13px; opacity: .7; }
+
+  @media (prefers-reduced-motion: reduce) { .scene, .porte, .carre, .flat { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+  <div class="cube">
+    <div class="paroi fond"></div><div class="paroi gauche"></div><div class="paroi droite"></div>
+    <div class="paroi haut"></div><div class="paroi bas"></div>
+    <div class="porte" id="porte">
+      <button class="recto" id="ouvrir" aria-label="Ouvrir nos références"><h2>Nos références</h2></button>
+      <div class="verso"></div>
+    </div>
+  </div>
+</div>
+
+<section class="flat" id="flat" aria-label="Nos références">
+  <header>
+    <h1>Nos références</h1>
+    <button class="fermer" id="fermer">Refermer</button>
+  </header>
+  <div class="grille" id="grille"></div>
+  <p class="note">Carrés d’exemple, à remplacer par les vraies références.</p>
+</section>
+
+<script>
+{
+  const N = 12;   // nombre de carrés d'exemple
+  const $ = id => document.getElementById(id);
+  $('grille').innerHTML = Array.from({ length: N }, (_, i) =>
+    `<a class="carre" href="#" style="transition-delay:${(450 + i * 55)}ms, ${(450 + i * 55)}ms, 0s, 0s">
+       <span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nom">Référence ${i + 1}</span></a>`).join('');
+
+  const html = document.documentElement;
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let minuteur;
+  $('ouvrir').addEventListener('click', () => {
+    html.classList.add('ouvert');                                        // 1. la face pivote vers nous
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => html.classList.add('plat'), reduit ? 0 : 650);   // 2. on plonge, l'interface devient plate
+  });
+  $('fermer').addEventListener('click', () => {
+    clearTimeout(minuteur);
+    html.classList.remove('plat');
+    minuteur = setTimeout(() => html.classList.remove('ouvert'), reduit ? 0 : 500);
+  });
+}
+</script>
+</body>
+</html>
