@@ -13,3 +13,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v2** : `piste2/v2/index.html` — même déroulé, avec en entrée l'animation du logo (essai v14 retenu, angle 22°, vitesse 50 %) :
   STUDIO apparaît en fondu, MERCI glisse de la gauche, le I salue (le O fait la tête), puis on reste sur le logo entier.
   Le scroll est bloqué pendant l'intro ; le bouton « Défiler » apparaît à la fin. Réglages en tête du dernier script (`ANGLE`, `VITESSE`, `FONDU_STUDIO`).
+- **v3** : `piste2/v3/index.html` — même intro du logo ; plus de définitions. Au scroll, l'écran pivote comme les faces d'un cube :
+  face 1 le logo, face 2 le GIF du ping-pong et « Nous sommes Studiomerci… », face 3 la vidéo de la ventouse et le texte sur le savoir-faire.
+  Les textes s'écrivent seuls en « text-machine » dès que leur face est de face (`FRAPPE` = lettres par seconde, `ROTATIONS` = rythme du scroll).
