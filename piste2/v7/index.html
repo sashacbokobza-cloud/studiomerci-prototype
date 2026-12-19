@@ -342,10 +342,9 @@ window.debloquer = () => {   // le scroll et « Défiler » arrivent quand la t�
   dispatchEvent(new Event('scroll'));
 };
 {
-  const MODELES = ['studiomerci_gant.glb', 'studiomerci_raquette.glb', 'studiomerci_banane.glb', 'studiomerci_ventouse.glb', 'studiomerci_laptop.glb'];
   window.MODELES = {};
   const medias = [...[...document.querySelectorAll('[data-src]')].map(el => ({ el, dataset: { src: el.dataset.src } })),
-                  ...MODELES.map(f => ({ f, dataset: { src: 'models/' + f } }))];
+                  { modeles: true, dataset: { src: 'models/modeles.json' } }];   // les 5 modèles .glb regroupés dans un seul fichier
   const recu = medias.map(() => 0), total = medias.map(() => 0);
   let affiche = 0, cible = 0;
   const maj = () => {
@@ -353,10 +352,17 @@ window.debloquer = () => {   // le scroll et « Défiler » arrivent quand la t�
     cible = t ? 100 * recu.reduce((a, b) => a + b, 0) / t : 0;
   };
   // tailles de secours si le serveur ne les donne pas
-  const SECOURS = { 'medias/ping-pong.gif': 5251039, 'medias/ventouse.mp4': 159574, 'models/studiomerci_gant.glb': 157464,
-    'models/studiomerci_raquette.glb': 106888, 'models/studiomerci_banane.glb': 353288, 'models/studiomerci_ventouse.glb': 269596,
-    'models/studiomerci_laptop.glb': 18668 };
-  const poser = (m, url) => { if (m.el) m.el.src = url; else window.MODELES[m.f] = url; };
+  const SECOURS = { 'medias/ping-pong.gif': 5251039, 'medias/ventouse.mp4': 159574, 'models/modeles.json': 1208032 };
+  const poser = async (m, url) => {
+    if (m.el) { m.el.src = url; return; }
+    // modèles : le fichier JSON contient chaque .glb encodé en base64
+    const tout = await (await fetch(url)).json();
+    for (const [f, b64] of Object.entries(tout)) {
+      const bin = atob(b64), oct = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+      window.MODELES[f] = URL.createObjectURL(new Blob([oct], { type: 'model/gltf-binary' }));
+    }
+  };
   const charger = async (el, i) => {
     const url = el.dataset.src;
     try {
@@ -368,8 +374,8 @@ window.debloquer = () => {   // le scroll et « Défiler » arrivent quand la t�
         if (done) break;
         morceaux.push(value); recu[i] += value.length; maj();
       }
-      poser(el, URL.createObjectURL(new Blob(morceaux, { type: rep.headers.get('Content-Type') || '' })));
-    } catch (e) { poser(el, url); }       // en cas d'échec, chargement normal
+      await poser(el, URL.createObjectURL(new Blob(morceaux, { type: rep.headers.get('Content-Type') || '' })));
+    } catch (e) { await poser(el, url).catch(() => {}); }       // en cas d'échec, chargement normal
     recu[i] = total[i] = total[i] || 1; maj();
   };
   window.chargement = Promise.all([document.fonts.ready, ...medias.map(charger)]);
