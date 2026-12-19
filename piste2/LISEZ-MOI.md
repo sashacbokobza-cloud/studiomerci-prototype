@@ -21,3 +21,7 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v5** : `piste2/v5/index.html` — pendant l'animation du logo, un pourcentage et une barre noire suivent le chargement réel
   des médias (GIF, vidéo) et des polices. « Défiler » n'apparaît que lorsque la tête est penchée ET le site chargé.
 - **v6** : `piste2/v6/index.html` — comme la v5, mais le bouton « Défiler » reste affiché tout du long du site.
+- **v7** : `piste2/v7/` — la boîte s'incline vers la souris et se fait tourner en la tirant (elle revient en place quand on la lâche).
+  Après la face 3, elle bascule de haut en bas : sa face du dessus montre la « scène 2 », un univers 3D très coloré (`js/scene2.js`,
+  avec les modèles de `models/`), dans lequel on entre puis on avance au scroll jusqu'au laptop dont l'écran s'allume.
+  Si le site n'est pas chargé à la fin du salut, le I salue de nouveau en attendant. Le chargement compte aussi les modèles 3D.
