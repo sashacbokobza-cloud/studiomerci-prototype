@@ -156,3 +156,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v63** : `piste2/v63/` — comme la v62, avec le picto son un peu plus grand (42 px au lieu de 34) et d'un gris plus foncé.
 - **v64** : `piste2/v64/` — comme la v63, avec la vraie liste d'ingrédients de Sasha dans « Composition du site »
   (philosophie, sémiologie… 25 ans de pratique… Peut contenir des traces d'IA).
+- **v65** : `piste2/v65/` — comme la v64, sans la ligne « Pour 100 % de site » ; le tableau de la composition est rempli :
+  Images, Vidéos, Son, Idées humaines, Texte, Code.
