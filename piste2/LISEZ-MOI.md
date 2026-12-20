@@ -90,3 +90,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   Une face presque en face (à moins de 22°), même de travers, se cale à plat et dans le sens de lecture.
   La molette (ou le pavé tactile) fait tourner la boîte en 3D, comme à la main : vertical = elle tourne sur elle-même,
   horizontal = elle bascule ; à l'arrêt, même règle de calage. Le tour automatique se joue tant qu'on n'a pas pris la main.
+- **v32** : `piste2/v32/` — comme la v31, mais les textes de la boîte ne se surlignent plus quand on la fait tourner,
+  et quand la boîte est de biais, un clic sur une face la fait venir en face (à plat, dans le sens de lecture) ; un second clic l'ouvre.
