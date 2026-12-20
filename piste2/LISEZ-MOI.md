@@ -98,3 +98,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   à droite puis vers le haut, puis à gauche puis vers le bas, et ainsi de suite.
 - **v35** : `piste2/v35/` — comme la v34, avec la séquence demandée : vers la gauche puis vers le haut, pause de 3 s sur le logo,
   vers la droite puis vers le bas, pause de 3 s sur le logo, et on boucle.
+- **v36** : `piste2/v36/` — comme la v35, mais au survol d'une arête, le halo bleu est remplacé par un trait noir de 2 px
+  qui se déploie depuis le milieu de l'arête (et s'y résorbe quand on la quitte).
