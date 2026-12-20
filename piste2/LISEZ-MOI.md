@@ -186,3 +186,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v87** : `piste2/v87/` — comme la v86, « Remercier » suit les 7 principes sans espace supplémentaire.
 - **v88** : `piste2/v88/` — comme la v87, quand on quitte les références alors que le carré bleu est collé dans le coin (croix ou menu), il revient d'abord à sa place sous la case de départ pendant que la grille se recentre, puis la grille se replie et la face se rabat sur la boîte (même fermeture que sans déplacement).
 - **v89** : `piste2/v89/` — comme la v88, la face jaune « Qui sommes-nous ? » a un bouton « Lire » (contour noir ; au survol, fond noir et texte jaune).
+- **v90** : `piste2/v90/` — comme la v89, un bouton sur chaque face : « Voir » sur Nos références (aussi sur la face de la grille, pour une ouverture sans saut) et « Ouvrir » sur Dans la boîte (aussi dessiné sur le couvercle 3D) ; « Lire » sur Qui sommes-nous confirmé.
