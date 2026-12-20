@@ -137,3 +137,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v53** : `piste2/v53/` — comme la v52, sans le son au clic sur une face (retiré pour le moment ; il reste dans la v49 à la v52).
 - **v54** : `piste2/v54/` — comme la v53, mais les ombres de la page qui se tourne sont presque sans diffusion
   (bande le long du pli de 6 à 14 px au lieu de 26 à 96 px ; flou de l'ombre du verso 4 px au lieu de 16).
+- **v55** : `piste2/v55/` — comme la v54, mais le bruit de la page est le son de page de livre fourni par Sasha (`medias/page.mp3`) :
+  très léger quand le coin se soulève au survol, franc quand la page se tourne, un peu plus grave quand elle se rabat.
