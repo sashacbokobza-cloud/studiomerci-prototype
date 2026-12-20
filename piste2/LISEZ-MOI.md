@@ -83,3 +83,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   sur le logo, et un coup de molette le lance. Dès qu'on prend la main (glisser, flèches, menu, clic), le tour automatique s'arrête.
   À la main : lâchée loin d'une face, la boîte reste entre deux faces ; à moins de 22° d'une face (ou lancée), elle s'y cale, à plat
   et dans le sens de lecture. Au survol d'une arête : halo bleu électrique diffus et curseur main. « Défiler » est retiré.
+- **v30** : `piste2/v30/` — comme la v29, mais seules les arêtes que le visiteur voit s'allument au survol
+  (celles des faces tournées vers lui, contour compris ; plus aucune arête cachée derrière la boîte).
