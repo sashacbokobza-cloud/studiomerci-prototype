@@ -175,3 +175,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v76** : `piste2/v76/` — comme la v75, le graphique de la composition s'anime à l'ouverture : les barres bleu foncé progressent l'une après l'autre et les % montent avec elles (remis à zéro à la fermeture).
 - **v77** : `piste2/v77/` — comme la v76, le bouton son est redessiné d'après le pictogramme de Sasha (haut-parleur aux angles arrondis, petite croix quand le son est coupé, deux ondes quand il est actif).
 - **v78** : `piste2/v78/` — comme la v77, les ingrédients finissent par « Peut contenir des traces d'IA, mais seulement dans le code. Droits d'auteur 100 % respectés. »
+- **v79** : `piste2/v79/` — comme la v78, quand personne ne bouge ni ne clique pendant 2,5 s, la boîte revient sur le logo, s'y pose 2,5 s et relance son tour depuis le début (même si on avait pris la main).
