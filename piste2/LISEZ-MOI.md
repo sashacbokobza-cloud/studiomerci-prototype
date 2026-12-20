@@ -170,3 +170,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v71** : `piste2/v71/` — comme la v70, la phrase sur les 3 jours passe tout en bas, après le graphique, suivie de « Gain de temps : 60 % ».
 - **v72** : `piste2/v72/` — composition du site remise en page d'après la maquette de Sasha (petit titre espacé, ingrédients, note « 3 jours / gain de temps 60 % », graphique en deux colonnes avec légende à droite) ; grille en arrière-plan retirée ; mise en page mobile ajustée.
 - **v73** : `piste2/v73/` — comme la v72, le filet bleu passe au-dessus de la phrase « Ce site a été conçu… » (entre les ingrédients et la note).
+- **v74** : `piste2/v74/` — comme la v73, le bloc de la composition ne s'élargit plus au-delà de 1060 px et la taille du texte reste fixe (14 px, note 17 px) ; elle ne diminue qu'en version mobile.
