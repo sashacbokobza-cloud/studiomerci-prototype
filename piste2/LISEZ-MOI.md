@@ -75,3 +75,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (image + texte, lien du site), flèches et compteur ; contenu provisoire. Glisser, la molette ou Échap : la case reprend sa taille.
 - **v27** : `piste2/v27/` — comme la v26, mais dans la case agrandie, la croix est à gauche du titre,
   et la pagination (1 / 3) est entre les deux flèches.
+- **v28** : `piste2/v28/` — comme la v27, mais le bouton « précédent » du navigateur (ou le geste retour sur mobile) ferme ce qui
+  est ouvert, comme la croix, au lieu de quitter le site : une référence ouverte reprend sa taille, la grille se referme sur la
+  face bleue, la boîte ouverte se referme, le menu se ferme. Fermer à la croix retire l'étape de l'historique.
