@@ -139,3 +139,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (bande le long du pli de 6 à 14 px au lieu de 26 à 96 px ; flou de l'ombre du verso 4 px au lieu de 16).
 - **v55** : `piste2/v55/` — comme la v54, mais le bruit de la page est le son de page de livre fourni par Sasha (`medias/page.mp3`) :
   très léger quand le coin se soulève au survol, franc quand la page se tourne, un peu plus grave quand elle se rabat.
+- **v56** : `piste2/v56/` — comme la v55, mais la page « Composition du site » n'a plus l'effet de tissu flottant :
+  la grille en pointillés est bien droite et immobile, et le titre, le texte et le tableau ne bougent plus.
