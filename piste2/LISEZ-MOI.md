@@ -100,3 +100,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   vers la droite puis vers le bas, pause de 3 s sur le logo, et on boucle.
 - **v36** : `piste2/v36/` — comme la v35, mais au survol d'une arête, le halo bleu est remplacé par un trait noir de 2 px
   qui se déploie depuis le milieu de l'arête (et s'y résorbe quand on la quitte).
+- **v37** : `piste2/v37/` — comme la v36, mais un clic sur une arête tourne la boîte vers la face qui est de l'autre côté
+  (des deux faces qui bordent l'arête, celle qui est le moins tournée vers nous), à plat et dans le sens de lecture.
