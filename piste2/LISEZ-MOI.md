@@ -127,3 +127,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v48** : `piste2/v48/` — comme la v47, avec huit sons d'arêtes : les trois rebonds de la v46, plus cinq sons 8 bits
   découpés dans le second fichier de Sasha (`medias/8bit-1.mp3` à `8bit-5.mp3`, volumes égalisés ; les deux sons longs
   du fichier sont réduits à un court extrait). Les quatre arêtes d'une même face ont toujours quatre sons différents.
+- **v49** : `piste2/v49/` — comme la v48, avec un son au clic sur une face de la boîte (`medias/face.mp3`, fourni par Sasha,
+  réduit à sa partie audible de 0,3 s ; le reste du fichier était du silence).
