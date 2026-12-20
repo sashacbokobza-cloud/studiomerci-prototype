@@ -150,3 +150,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   « Dans la boîte » devient « Sous le couvercle » (sur la face, dans le menu et dans la boîte ouverte).
 - **v60** : `piste2/v60/` — comme la v59, avec un petit picto haut-parleur discret en bas à gauche pour couper ou remettre
   tous les sons du site (arêtes, « oui » de l'intro, bruit de page). Le choix est gardé d'une visite à l'autre.
+- **v61** : `piste2/v61/` — comme la v60 (menu réduit et coloré, picto son), mais « Sous le couvercle » redevient « Dans la boîte » en attendant mieux.
