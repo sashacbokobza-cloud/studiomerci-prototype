@@ -171,3 +171,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v72** : `piste2/v72/` — composition du site remise en page d'après la maquette de Sasha (petit titre espacé, ingrédients, note « 3 jours / gain de temps 60 % », graphique en deux colonnes avec légende à droite) ; grille en arrière-plan retirée ; mise en page mobile ajustée.
 - **v73** : `piste2/v73/` — comme la v72, le filet bleu passe au-dessus de la phrase « Ce site a été conçu… » (entre les ingrédients et la note).
 - **v74** : `piste2/v74/` — comme la v73, le bloc de la composition ne s'élargit plus au-delà de 1060 px et la taille du texte reste fixe (14 px, note 17 px) ; elle ne diminue qu'en version mobile.
+- **v75** : `piste2/v75/` — comme la v74, le coin de page est un peu plus grand (repos 26 px au lieu de 18, survol 54 au lieu de 42, zone de clic 92 px) et la croix de fermeture est collée dans le coin, là où on a cliqué pour ouvrir.
