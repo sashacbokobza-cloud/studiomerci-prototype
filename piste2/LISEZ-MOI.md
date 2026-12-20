@@ -154,3 +154,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v62** : `piste2/v62/` — comme la v61, mais « Nos références » dans le menu tourne la boîte vers la face bleue puis ouvre la grille des références
   (« précédent » dans le navigateur la referme, comme d'habitude).
 - **v63** : `piste2/v63/` — comme la v62, avec le picto son un peu plus grand (42 px au lieu de 34) et d'un gris plus foncé.
+- **v64** : `piste2/v64/` — comme la v63, avec la vraie liste d'ingrédients de Sasha dans « Composition du site »
+  (philosophie, sémiologie… 25 ans de pratique… Peut contenir des traces d'IA).
