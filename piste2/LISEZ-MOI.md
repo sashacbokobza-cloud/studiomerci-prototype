@@ -94,3 +94,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   et quand la boîte est de biais, un clic sur une face la fait venir en face (à plat, dans le sens de lecture) ; un second clic l'ouvre.
 - **v33** : `piste2/v33/` — comme la v32, mais le tour de présentation fait un tour complet vers la droite,
   puis, sans s'arrêter, un tour complet vers le haut, jusqu'à revenir sur le logo (7 s).
+- **v34** : `piste2/v34/` — comme la v33, mais le tour de présentation change de sens une fois sur deux :
+  à droite puis vers le haut, puis à gauche puis vers le bas, et ainsi de suite.
