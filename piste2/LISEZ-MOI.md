@@ -104,3 +104,8 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (des deux faces qui bordent l'arête, celle qui est le moins tournée vers nous), à plat et dans le sens de lecture.
 - **v38** : `piste2/v38/` — comme la v37, avec un petit bruit électronique discret (« tchip » synthétisé dans la page)
   quand le trait noir apparaît sur une arête. Le son n'est possible qu'après un premier clic ou une touche (règle des navigateurs).
+- **v39** : `piste2/v39/` — comme la v38, avec un petit coin de page relevé en bas à droite (seulement quand la boîte est fermée),
+  qui se soulève au survol. Au clic, toute la page (sauf le menu) se tourne en diagonale vers le haut à gauche — pli, revers
+  de papier ombré en courbe, ombre portée — et dévoile « Composition du site » : titre bleu, liste d'ingrédients, tableau
+  2 colonnes × 6 lignes (pictos et textes à venir), sur une grille en pointillés bleu électrique très fine qui ondule comme
+  un tissu et se creuse sous la souris. Croix, Échap ou « précédent » : la page se rabat.
