@@ -141,3 +141,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   très léger quand le coin se soulève au survol, franc quand la page se tourne, un peu plus grave quand elle se rabat.
 - **v56** : `piste2/v56/` — comme la v55, mais la page « Composition du site » n'a plus l'effet de tissu flottant :
   la grille en pointillés est bien droite et immobile, et le titre, le texte et le tableau ne bougent plus.
+- **v57** : `piste2/v57/` — comme la v56 (grille droite), mais avec le bruit de page d'avant (le souffle de papier synthétisé de la v54),
+  préféré par Sasha au son de page de livre de la v55.
