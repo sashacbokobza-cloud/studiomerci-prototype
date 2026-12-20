@@ -145,3 +145,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   préféré par Sasha au son de page de livre de la v55.
 - **v58** : `piste2/v58/` — comme la v57, mais la page tournée n'est pas complètement ouverte : elle reste soulevée et on voit
   une bande de son verso bleu contre le bord gauche (72 px, moins sur petit écran). Un clic sur cette bande rabat la page.
+- **v59** : `piste2/v59/` — comme la v58, avec un menu plus petit (-20 %) et plus serré ; au survol, chaque item prend la couleur
+  de sa face du cube (Accueil gris, Manifeste rouge, Nos références bleu, Qui sommes-nous jaune, Contact vert, dessus orange).
+  « Dans la boîte » devient « Sous le couvercle » (sur la face, dans le menu et dans la boîte ouverte).
