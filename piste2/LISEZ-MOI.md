@@ -85,3 +85,8 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   et dans le sens de lecture. Au survol d'une arête : halo bleu électrique diffus et curseur main. « Défiler » est retiré.
 - **v30** : `piste2/v30/` — comme la v29, mais seules les arêtes que le visiteur voit s'allument au survol
   (celles des faces tournées vers lui, contour compris ; plus aucune arête cachée derrière la boîte).
+- **v31** : `piste2/v31/` — comme la v30, mais la boîte se tourne librement dans tous les sens, y compris depuis le dessus
+  (orange) et le dessous (vert) : elle tourne autour des axes de l'écran (orientation en quaternion, sans blocage).
+  Une face presque en face (à moins de 22°), même de travers, se cale à plat et dans le sens de lecture.
+  La molette (ou le pavé tactile) fait tourner la boîte en 3D, comme à la main : vertical = elle tourne sur elle-même,
+  horizontal = elle bascule ; à l'arrêt, même règle de calage. Le tour automatique se joue tant qu'on n'a pas pris la main.
