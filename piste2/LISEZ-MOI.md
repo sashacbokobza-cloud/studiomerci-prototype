@@ -117,3 +117,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   à gauche (un clic dessus rabat la page). La grille flotte comme un tissu pris par le vent (vagues en diagonale, par rafales),
   et le titre, le texte et chaque ligne du tableau suivent son mou (déplacement et pente du tissu sous eux).
   Bruit de feuille très léger (synthétisé) quand le coin se soulève, quand la page se tourne et quand elle se rabat.
+- **v44** : `piste2/v44/` — comme la v43, mais le pli est courbe, comme une feuille qu'on soulève (bord bombé, verso enroulé
+  plus court qu'un simple pliage, bords arrondis), et le verso de la page est un aplat bleu électrique ombré en cylindre.
