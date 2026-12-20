@@ -158,3 +158,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (philosophie, sémiologie… 25 ans de pratique… Peut contenir des traces d'IA).
 - **v65** : `piste2/v65/` — comme la v64, sans la ligne « Pour 100 % de site » ; le tableau de la composition est rempli :
   Images, Vidéos, Son, Idées humaines, Texte, Code.
+- **v66** : `piste2/v66/` — comme la v65, avec sous le tableau la note « Ce site a été conçu en seulement 3 jours grâce à l'assistance de l'IA. »
+  et un petit tableau « Conception détaillée » (direction artistique, gestion de projet, ergo-design, développement : part humaine / IA).
