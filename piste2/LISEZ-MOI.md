@@ -113,3 +113,7 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v41** : `piste2/v41/` — comme la v40, mais le son de l'arête est plus discret (30 %) et beaucoup plus aigu
   (joué 2,4 fois plus vite, graves retirés).
 - **v42** : `piste2/v42/` — comme la v41, mais chaque arête joue sa propre note (12 notes d'une gamme pentatonique).
+- **v43** : `piste2/v43/` — comme la v42, mais une fois la page tournée, un bout de la page soulevée reste visible en haut
+  à gauche (un clic dessus rabat la page). La grille flotte comme un tissu pris par le vent (vagues en diagonale, par rafales),
+  et le titre, le texte et chaque ligne du tableau suivent son mou (déplacement et pente du tissu sous eux).
+  Bruit de feuille très léger (synthétisé) quand le coin se soulève, quand la page se tourne et quand elle se rabat.
