@@ -78,3 +78,8 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v28** : `piste2/v28/` — comme la v27, mais le bouton « précédent » du navigateur (ou le geste retour sur mobile) ferme ce qui
   est ouvert, comme la croix, au lieu de quitter le site : une référence ouverte reprend sa taille, la grille se referme sur la
   face bleue, la boîte ouverte se referme, le menu se ferme. Fermer à la croix retire l'étape de l'historique.
+- **v29** : `piste2/v29/` — comme la v28, mais la boîte fait un tour de présentation : un tour complet sur elle-même
+  (les quatre côtés, puis le dessus et le dessous) avant de se reposer sur le logo. Il se joue tout seul en boucle avec une pause de 3 s
+  sur le logo, et un coup de molette le lance. Dès qu'on prend la main (glisser, flèches, menu, clic), le tour automatique s'arrête.
+  À la main : lâchée loin d'une face, la boîte reste entre deux faces ; à moins de 22° d'une face (ou lancée), elle s'y cale, à plat
+  et dans le sens de lecture. Au survol d'une arête : halo bleu électrique diffus et curseur main. « Défiler » est retiré.
