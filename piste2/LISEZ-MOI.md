@@ -184,3 +184,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v85** : `piste2/v85/` — comme la v84, manifeste : « Remercier (parce qu'on est très poli) » ajouté après un saut sous les 7 principes ; « L'IA est un outil formidable, un super accélérateur de création. » ajouté au premier paragraphe sur l'IA.
 - **v86** : `piste2/v86/` — comme la v85, le bouton de la face Contact (verte) dit « Lire » au lieu de « Écrire ».
 - **v87** : `piste2/v87/` — comme la v86, « Remercier » suit les 7 principes sans espace supplémentaire.
+- **v88** : `piste2/v88/` — comme la v87, quand on quitte les références alors que le carré bleu est collé dans le coin (croix ou menu), il revient d'abord à sa place sous la case de départ pendant que la grille se recentre, puis la grille se replie et la face se rabat sur la boîte (même fermeture que sans déplacement).
