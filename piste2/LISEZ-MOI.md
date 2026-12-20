@@ -102,3 +102,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   qui se déploie depuis le milieu de l'arête (et s'y résorbe quand on la quitte).
 - **v37** : `piste2/v37/` — comme la v36, mais un clic sur une arête tourne la boîte vers la face qui est de l'autre côté
   (des deux faces qui bordent l'arête, celle qui est le moins tournée vers nous), à plat et dans le sens de lecture.
+- **v38** : `piste2/v38/` — comme la v37, avec un petit bruit électronique discret (« tchip » synthétisé dans la page)
+  quand le trait noir apparaît sur une arête. Le son n'est possible qu'après un premier clic ou une touche (règle des navigateurs).
