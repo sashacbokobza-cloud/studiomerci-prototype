@@ -191,3 +191,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v92** : `piste2/v92/` — comme la v91, la page Contact a son vrai texte (demande de devis ou d'information ; téléphone et email cliquables).
 - **v93** : `piste2/v93/` — comme la v92, la page Contact commence par « Bonjour et merci pour votre visite ! » et la page Qui sommes-nous a son vrai texte (studio de créations graphiques et animées à Paris…).
 - **v94** : `piste2/v94/` — comme la v93, au survol du logo un faisceau arc-en-ciel (lumière de prisme) traverse l'arrière-plan en diagonale, passe derrière la boîte et s'éteint en 0,7 s comme une étoile filante (direction au hasard, un toutes les 1,2 s au plus).
+- **v95** : `piste2/v95/` — comme la v94, le faisceau devient un arc-en-ciel courbe et diffus (violet dedans, rouge dehors) qui file de bas à droite vers le haut à gauche derrière la boîte, puis s'éteint.
