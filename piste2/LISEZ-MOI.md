@@ -112,3 +112,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v40** : `piste2/v40/` — comme la v39, mais le son de l'arête est celui fourni par Sasha (`medias/arete.mp3`, ~1 s).
 - **v41** : `piste2/v41/` — comme la v40, mais le son de l'arête est plus discret (30 %) et beaucoup plus aigu
   (joué 2,4 fois plus vite, graves retirés).
+- **v42** : `piste2/v42/` — comme la v41, mais chaque arête joue sa propre note (12 notes d'une gamme pentatonique).
