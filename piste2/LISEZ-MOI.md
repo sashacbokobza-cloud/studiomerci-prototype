@@ -135,3 +135,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v52** : `piste2/v52/` — comme la v51, mais l'accord 8 bits (`8bit-5`) est retiré : partout où il était (l’arête du haut de la face bleue
   « Nos références » et celle du bas de la face du logo), on entend le son du haut de la face jaune (`8bit-1`).
 - **v53** : `piste2/v53/` — comme la v52, sans le son au clic sur une face (retiré pour le moment ; il reste dans la v49 à la v52).
+- **v54** : `piste2/v54/` — comme la v53, mais les ombres de la page qui se tourne sont presque sans diffusion
+  (bande le long du pli de 6 à 14 px au lieu de 26 à 96 px ; flou de l'ombre du verso 4 px au lieu de 16).
