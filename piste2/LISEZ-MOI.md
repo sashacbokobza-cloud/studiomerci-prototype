@@ -193,3 +193,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v94** : `piste2/v94/` — comme la v93, au survol du logo un faisceau arc-en-ciel (lumière de prisme) traverse l'arrière-plan en diagonale, passe derrière la boîte et s'éteint en 0,7 s comme une étoile filante (direction au hasard, un toutes les 1,2 s au plus).
 - **v95** : `piste2/v95/` — comme la v94, le faisceau devient un arc-en-ciel courbe et diffus (violet dedans, rouge dehors) qui file de bas à droite vers le haut à gauche derrière la boîte, puis s'éteint.
 - **v96** : `piste2/v96/` — comme la v95, quand on sort de Nos références les cases de la grille s'effacent en léger fondu pendant qu'elles se replient.
+- **v97** : `piste2/v97/` — repart de la v95 (sans le fondu de la v96) : l'arc-en-ciel est deux fois plus large et part au hasard de la droite (bas droite → haut gauche) ou de la gauche (bas gauche → haut droite) à chaque survol du logo.
