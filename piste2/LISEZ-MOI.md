@@ -120,3 +120,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v44** : `piste2/v44/` — comme la v43, mais le pli est courbe, comme une feuille qu'on soulève (bord bombé, verso enroulé
   plus court qu'un simple pliage, bords arrondis), et le verso de la page est un aplat bleu électrique ombré en cylindre.
 - **v45** : `piste2/v45/` — la page se tourne comme une page de livre dont la reliure est le bord gauche de la fenêtre : le coin part vers la gauche en se soulevant un peu, puis la page passe juste derrière le bord gauche (elle sort du champ). Verso bleu électrique mat, sans reflet ; plus d'effet brillant sur la page. Ombre portée régulière le long du pli, qui finit en fine ombre de reliure contre le bord gauche.
+- **v46** : `piste2/v46/` — comme la v45, mais le bruit des arêtes utilise les trois rebonds fournis par Sasha
+  (`medias/rebond-1.mp3`, `rebond-2.mp3`, `rebond-3.mp3`, découpés dans son fichier), joués tels quels.
+  Chaque arête a son rebond, réparti pour que les trois sons se retrouvent sur chaque face.
