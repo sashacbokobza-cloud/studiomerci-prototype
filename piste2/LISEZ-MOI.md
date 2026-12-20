@@ -148,3 +148,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v59** : `piste2/v59/` — comme la v58, avec un menu plus petit (-20 %) et plus serré ; au survol, chaque item prend la couleur
   de sa face du cube (Accueil gris, Manifeste rouge, Nos références bleu, Qui sommes-nous jaune, Contact vert, dessus orange).
   « Dans la boîte » devient « Sous le couvercle » (sur la face, dans le menu et dans la boîte ouverte).
+- **v60** : `piste2/v60/` — comme la v59, avec un petit picto haut-parleur discret en bas à gauche pour couper ou remettre
+  tous les sons du site (arêtes, « oui » de l'intro, bruit de page). Le choix est gardé d'une visite à l'autre.
