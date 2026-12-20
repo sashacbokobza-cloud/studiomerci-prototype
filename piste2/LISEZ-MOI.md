@@ -168,3 +168,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v70** : `piste2/v70/` — comme la v69 : au-dessus de « Conception détaillée », la barre bleue devient un filet noir de 1 px avec de l'espace avant et après ;
   la barre épaisse du bas du graphique est retirée ; la part de l'IA est blanche avec un liseré bleu.
 - **v71** : `piste2/v71/` — comme la v70, la phrase sur les 3 jours passe tout en bas, après le graphique, suivie de « Gain de temps : 60 % ».
+- **v72** : `piste2/v72/` — composition du site remise en page d'après la maquette de Sasha (petit titre espacé, ingrédients, note « 3 jours / gain de temps 60 % », graphique en deux colonnes avec légende à droite) ; grille en arrière-plan retirée ; mise en page mobile ajustée.
