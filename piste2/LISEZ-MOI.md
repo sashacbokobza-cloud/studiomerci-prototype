@@ -167,3 +167,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v69** : `piste2/v69/` — comme la v68, avec la nouvelle liste d'ingrédients de Sasha (images, textes… réunions clients, devis… eurékas, emails, vocaux).
 - **v70** : `piste2/v70/` — comme la v69 : au-dessus de « Conception détaillée », la barre bleue devient un filet noir de 1 px avec de l'espace avant et après ;
   la barre épaisse du bas du graphique est retirée ; la part de l'IA est blanche avec un liseré bleu.
+- **v71** : `piste2/v71/` — comme la v70, la phrase sur les 3 jours passe tout en bas, après le graphique, suivie de « Gain de temps : 60 % ».
