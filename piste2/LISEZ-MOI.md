@@ -131,3 +131,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   réduit à sa partie audible de 0,3 s ; le reste du fichier était du silence).
 - **v50** : `piste2/v50/` — comme la v49, sans le son 8 bits à deux notes (`8bit-2`, jugé de trop par Sasha) :
   les deux arêtes qui l'avaient prennent un autre son. Les quatre arêtes d'une même face ont toujours quatre sons différents.
+- **v51** : `piste2/v51/` — comme la v50, mais l'accord 8 bits (`8bit-5`, le plus aigu, sur une arête de la face « Nos références ») est joué une octave plus bas.
