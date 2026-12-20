@@ -183,3 +183,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v84** : `piste2/v84/` — comme la v83, le menu suit deux règles sur toutes les pages : choisir la page où l'on est déjà ferme seulement le menu ; choisir une autre rubrique referme d'abord la page ouverte comme sa croix (Manifeste, Références, Dans la boîte, Composition), retour sur le cube, puis la boîte tourne vers la rubrique et ouvre sa page.
 - **v85** : `piste2/v85/` — comme la v84, manifeste : « Remercier (parce qu'on est très poli) » ajouté après un saut sous les 7 principes ; « L'IA est un outil formidable, un super accélérateur de création. » ajouté au premier paragraphe sur l'IA.
 - **v86** : `piste2/v86/` — comme la v85, le bouton de la face Contact (verte) dit « Lire » au lieu de « Écrire ».
+- **v87** : `piste2/v87/` — comme la v86, « Remercier » suit les 7 principes sans espace supplémentaire.
