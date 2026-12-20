@@ -143,3 +143,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   la grille en pointillés est bien droite et immobile, et le titre, le texte et le tableau ne bougent plus.
 - **v57** : `piste2/v57/` — comme la v56 (grille droite), mais avec le bruit de page d'avant (le souffle de papier synthétisé de la v54),
   préféré par Sasha au son de page de livre de la v55.
+- **v58** : `piste2/v58/` — comme la v57, mais la page tournée n'est pas complètement ouverte : elle reste soulevée et on voit
+  une bande de son verso bleu contre le bord gauche (72 px, moins sur petit écran). Un clic sur cette bande rabat la page.
