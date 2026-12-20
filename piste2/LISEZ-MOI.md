@@ -164,3 +164,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   la composition garde le titre, les ingrédients, la note sur les 3 jours et la « Conception détaillée ».
 - **v68** : `piste2/v68/` — comme la v67, mais la « Conception détaillée » devient un graphique : une barre 100 % par métier,
   part humaine en bleu franc et part de l'IA en bleu clair, avec légende et pourcentages écrits à droite.
+- **v69** : `piste2/v69/` — comme la v68, avec la nouvelle liste d'ingrédients de Sasha (images, textes… réunions clients, devis… eurékas, emails, vocaux).
