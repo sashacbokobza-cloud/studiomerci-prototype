@@ -109,3 +109,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   de papier ombré en courbe, ombre portée — et dévoile « Composition du site » : titre bleu, liste d'ingrédients, tableau
   2 colonnes × 6 lignes (pictos et textes à venir), sur une grille en pointillés bleu électrique très fine qui ondule comme
   un tissu et se creuse sous la souris. Croix, Échap ou « précédent » : la page se rabat.
+- **v40** : `piste2/v40/` — comme la v39, mais le son de l'arête est celui fourni par Sasha (`medias/arete.mp3`, ~1 s).
