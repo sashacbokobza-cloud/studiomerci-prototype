@@ -124,3 +124,6 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   (`medias/rebond-1.mp3`, `rebond-2.mp3`, `rebond-3.mp3`, découpés dans son fichier), joués tels quels.
   Chaque arête a son rebond, réparti pour que les trois sons se retrouvent sur chaque face.
 - **v47** : `piste2/v47/` — comme la v46, mais le trait du pli est presque droit (courbure divisée par six) : la feuille paraît ferme et non plus molle.
+- **v48** : `piste2/v48/` — comme la v47, avec huit sons d'arêtes : les trois rebonds de la v46, plus cinq sons 8 bits
+  découpés dans le second fichier de Sasha (`medias/8bit-1.mp3` à `8bit-5.mp3`, volumes égalisés ; les deux sons longs
+  du fichier sont réduits à un court extrait). Les quatre arêtes d'une même face ont toujours quatre sons différents.
