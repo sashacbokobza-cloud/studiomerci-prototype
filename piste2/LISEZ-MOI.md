@@ -123,3 +123,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v46** : `piste2/v46/` — comme la v45, mais le bruit des arêtes utilise les trois rebonds fournis par Sasha
   (`medias/rebond-1.mp3`, `rebond-2.mp3`, `rebond-3.mp3`, découpés dans son fichier), joués tels quels.
   Chaque arête a son rebond, réparti pour que les trois sons se retrouvent sur chaque face.
+- **v47** : `piste2/v47/` — comme la v46, mais le trait du pli est presque droit (courbure divisée par six) : la feuille paraît ferme et non plus molle.
