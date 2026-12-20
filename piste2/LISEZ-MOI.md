@@ -92,3 +92,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   horizontal = elle bascule ; à l'arrêt, même règle de calage. Le tour automatique se joue tant qu'on n'a pas pris la main.
 - **v32** : `piste2/v32/` — comme la v31, mais les textes de la boîte ne se surlignent plus quand on la fait tourner,
   et quand la boîte est de biais, un clic sur une face la fait venir en face (à plat, dans le sens de lecture) ; un second clic l'ouvre.
+- **v33** : `piste2/v33/` — comme la v32, mais le tour de présentation fait un tour complet vers la droite,
+  puis, sans s'arrêter, un tour complet vers le haut, jusqu'à revenir sur le logo (7 s).
