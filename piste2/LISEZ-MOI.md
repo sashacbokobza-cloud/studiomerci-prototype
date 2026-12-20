@@ -160,3 +160,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   Images, Vidéos, Son, Idées humaines, Texte, Code.
 - **v66** : `piste2/v66/` — comme la v65, avec sous le tableau la note « Ce site a été conçu en seulement 3 jours grâce à l'assistance de l'IA. »
   et un petit tableau « Conception détaillée » (direction artistique, gestion de projet, ergo-design, développement : part humaine / IA).
+- **v67** : `piste2/v67/` — comme la v66, sans le tableau Images / Vidéos / Son / Idées humaines / Texte / Code :
+  la composition garde le titre, les ingrédients, la note sur les 3 jours et la « Conception détaillée ».
