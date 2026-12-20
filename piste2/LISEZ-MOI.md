@@ -162,3 +162,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   et un petit tableau « Conception détaillée » (direction artistique, gestion de projet, ergo-design, développement : part humaine / IA).
 - **v67** : `piste2/v67/` — comme la v66, sans le tableau Images / Vidéos / Son / Idées humaines / Texte / Code :
   la composition garde le titre, les ingrédients, la note sur les 3 jours et la « Conception détaillée ».
+- **v68** : `piste2/v68/` — comme la v67, mais la « Conception détaillée » devient un graphique : une barre 100 % par métier,
+  part humaine en bleu franc et part de l'IA en bleu clair, avec légende et pourcentages écrits à droite.
