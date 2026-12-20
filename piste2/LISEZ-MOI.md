@@ -134,3 +134,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v51** : `piste2/v51/` — comme la v50, mais l'accord 8 bits (`8bit-5`, le plus aigu, sur une arête de la face « Nos références ») est joué une octave plus bas.
 - **v52** : `piste2/v52/` — comme la v51, mais l'accord 8 bits (`8bit-5`) est retiré : partout où il était (l’arête du haut de la face bleue
   « Nos références » et celle du bas de la face du logo), on entend le son du haut de la face jaune (`8bit-1`).
+- **v53** : `piste2/v53/` — comme la v52, sans le son au clic sur une face (retiré pour le moment ; il reste dans la v49 à la v52).
