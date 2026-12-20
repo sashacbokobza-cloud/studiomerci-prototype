@@ -96,3 +96,5 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
   puis, sans s'arrêter, un tour complet vers le haut, jusqu'à revenir sur le logo (7 s).
 - **v34** : `piste2/v34/` — comme la v33, mais le tour de présentation change de sens une fois sur deux :
   à droite puis vers le haut, puis à gauche puis vers le bas, et ainsi de suite.
+- **v35** : `piste2/v35/` — comme la v34, avec la séquence demandée : vers la gauche puis vers le haut, pause de 3 s sur le logo,
+  vers la droite puis vers le bas, pause de 3 s sur le logo, et on boucle.
