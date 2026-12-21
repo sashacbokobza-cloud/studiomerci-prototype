@@ -222,3 +222,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v120** : `piste2/v120/` — comme la v119, sur la face Manifeste le bouton « LIRE » ne se remplit de noir que quand la souris passe sur le bouton lui-même, plus sur toute la face.
 - **v121** : `piste2/v121/` — texture cuir (grain en relief, mode « overlay ») sur la face bleue Nos références, qui reste bleue.
 - **v122** : `piste2/v122/` — grain cuir de la face bleue 1,5× plus petit (tuile sans couture répétée).
+- **v123** : `piste2/v123/` — grain cuir de la face bleue 4× plus petit que la v122.
