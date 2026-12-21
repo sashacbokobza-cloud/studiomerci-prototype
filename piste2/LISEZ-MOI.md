@@ -226,3 +226,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v124** : `piste2/v124/` — « Nos références » embossé en creux dans le cuir (filtre SVG `#creuxCuir` : ombre interne + lèvre claire).
 - **v125** : `piste2/v125/` — face bleue recomposée d'après le modèle de Sasha : « NOS / RÉFÉRENCES » en Poppins Black capitales calé à gauche, filet dessous, bouton « voir » en bas à droite ; titre et filet embossés dans le cuir ; grain cuir un peu plus grand (25 %). Même chose sur la face qui bascule à l'ouverture des références.
 - **v126** : `piste2/v126/` — lettres et filet de la face bleue éclaircis (calque blanc en overlay qui laisse passer le grain du cuir), creux conservé.
+- **v127** : `piste2/v127/` — bouton « voir » plus petit, calé à droite sur le S de RÉFÉRENCES ; sur une face choisie, la boîte attend 20 s sans activité avant de revenir au logo (le tour sur le logo garde 1,25 s).
