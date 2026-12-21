@@ -216,3 +216,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v114** : `piste2/v114/` — comme la v113, la face Manifeste a une texture de papier légèrement abîmé (grain, taches claires) ; son bord droit est usé et effiloché, et le coin en haut à droite porte la trace d'un pli.
 - **v115** : `piste2/v115/` — comme la v114, le drapeau de la face Manifeste flotte en continu (une onde qui part du mât et s'amplifie vers le bout ; immobile si l'animation réduite est demandée).
 - **v116** : `piste2/v116/` — comme la v115, le bouton « Lire » de la face Manifeste est le même que sur la face jaune : filet noir et texte noir au repos, fond noir au survol.
+- **v117** : `piste2/v117/` — comme la v116 (drapeau qui flotte, bouton à filet noir), sans la texture de papier abîmé ni le coin plié.
