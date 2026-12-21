@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — picto « faire tourner la boîte » (v3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Poppins, system-ui, sans-serif; background: #fff; color: #000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 48px 24px; }
+  h1 { font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+  .tailles { display: flex; align-items: flex-end; gap: 40px; flex-wrap: wrap; justify-content: center; }
+  figure { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .cadre { border: 1px solid #e6e6e6; display: grid; place-items: center; }
+  figcaption { font-size: 12px; }
+  .picto { position: relative; width: 120px; height: 120px; }
+  .picto canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .picto svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .note { font-size: 12px; max-width: 520px; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>Picto « faire tourner la boîte » — mix des propositions 1 et 2</h1>
+<div class="tailles">
+  <figure><div class="cadre" style="width:260px;height:260px"><div class="picto" style="width:200px;height:200px"></div></div><figcaption>grand</figcaption></figure>
+  <figure><div class="cadre" style="width:140px;height:140px"><div class="picto" style="width:96px;height:96px"></div></div><figcaption>taille d'usage</figcaption></figure>
+</div>
+<p class="note">La main se pose sur la boîte, appuie, glisse vers la droite puis revient : la boîte tourne avec elle. Trait noir, fond blanc, en boucle (2,8 s).</p>
+
+<template id="modele">
+  <canvas width="400" height="400"></canvas>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <g class="main">
+      <circle class="appui" cx="56" cy="40" r="7" fill="none" stroke="#000" stroke-width="1.5"/>
+      <!-- une seule silhouette fermée : index tendu, trois doigts pliés, pouce sur le côté ; aucun trait à l'intérieur -->
+      <path d="M53 52 V36 a3.5 3.5 0 0 1 7 0 V47 a3.5 3.5 0 0 1 7 0 V49 a3.5 3.5 0 0 1 7 0 V51 a3.5 3.5 0 0 1 7 0 V58 c0 6 -4 10 -10 10 h-8 c-5 0 -8 -2 -11 -6 l-8 -10 a3.2 3.2 0 0 1 4.6 -4.4 l4 4 Z"
+            fill="#fff" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</template>
+
+<script>
+const S = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+const F = [[4,5,6,7],[1,0,3,2],[0,4,7,3],[5,1,2,6],[0,1,5,4],[7,6,2,3]];
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CYCLE = 2800;
+const pictos = [...document.querySelectorAll('.picto')].map(el => {
+  el.append(document.getElementById('modele').content.cloneNode(true));
+  return { ctx: el.querySelector('canvas').getContext('2d'), main: el.querySelector('.main'), appui: el.querySelector('.appui') };
+});
+// le geste : 0 → 0,12 la main arrive ; 0,12 → 0,2 elle appuie ; 0,2 → 0,55 elle glisse à droite ; 0,55 → 0,85 elle revient ; puis elle se relève
+const geste = p => {
+  const seg = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+  const glisse = ease(seg(.2, .55)) - ease(seg(.55, .85));        // 0 → 1 → 0
+  const appui = Math.min(seg(.12, .2), 1 - seg(.85, .93));         // 0 → 1 … 1 → 0
+  const arrive = 1 - ease(seg(0, .12)), part = ease(seg(.93, 1));  // la main entre et sort en fondu
+  return { glisse, appui, opacite: 1 - Math.max(arrive, part), onde: seg(.12, .32) };
+};
+function dessiner(now) {
+  const g = reduit ? { glisse: .5, appui: 1, opacite: 1, onde: 1 } : geste((now % CYCLE) / CYCLE);
+  const a = (25 + g.glisse * 50) * Math.PI / 180, b = -22 * Math.PI / 180;
+  for (const { ctx: x, main, appui } of pictos) {
+    const pts = S.map(([X, Y, Z]) => {
+      const x1 = X * Math.cos(a) + Z * Math.sin(a), z1 = -X * Math.sin(a) + Z * Math.cos(a);
+      const y1 = Y * Math.cos(b) - z1 * Math.sin(b), z2 = Y * Math.sin(b) + z1 * Math.cos(b);
+      const k = 6 / (6 - z2); return [200 + x1 * 92 * k, 170 + y1 * 92 * k, z2];
+    });
+    x.clearRect(0, 0, 400, 400); x.lineJoin = 'round'; x.lineWidth = 400 / 120 * 2; x.strokeStyle = '#000'; x.fillStyle = '#fff';
+    F.map(f => ({ f, z: f.reduce((s, i) => s + pts[i][2], 0) })).sort((u, v) => u.z - v.z).forEach(({ f }) => {
+      x.beginPath(); f.forEach((i, k) => x[k ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1])); x.closePath(); x.fill(); x.stroke();
+    });
+    // la main passe sur la face avant de la boîte, le bout du doigt posé dessus
+    const dx = -14 + g.glisse * 28, s = 1.25 - g.appui * .1;
+    main.setAttribute('transform', `translate(${dx} 10) translate(56 40) scale(${s}) translate(-56 -40)`);
+    main.style.opacity = g.opacite;
+    appui.style.opacity = g.onde > 0 && g.onde < 1 ? 1 - g.onde : 0;
+    appui.setAttribute('r', 5 + g.onde * 9);
+  }
+  if (!reduit) requestAnimationFrame(dessiner);
+}
+requestAnimationFrame(dessiner);
+</script>
+</body>
+</html>
