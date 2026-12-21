@@ -194,3 +194,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v95** : `piste2/v95/` — comme la v94, le faisceau devient un arc-en-ciel courbe et diffus (violet dedans, rouge dehors) qui file de bas à droite vers le haut à gauche derrière la boîte, puis s'éteint.
 - **v96** : `piste2/v96/` — comme la v95, quand on sort de Nos références les cases de la grille s'effacent en léger fondu pendant qu'elles se replient.
 - **v97** : `piste2/v97/` — repart de la v95 (sans le fondu de la v96) : l'arc-en-ciel est deux fois plus large et part au hasard de la droite (bas droite → haut gauche) ou de la gauche (bas gauche → haut droite) à chaque survol du logo.
+- **v98** : `piste2/v98/` — comme la v97, la note de « Composition du site » devient « Ce site a été conçu grâce à l'assistance de l'IA. » (sans « en seulement 3 jours » ni la ligne « Gain de temps »).
