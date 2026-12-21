@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — picto « faire tourner la boîte » (v1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Poppins, system-ui, sans-serif; background: #fff; color: #000; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 48px; padding: 48px 24px; }
+  h1 { font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+  .grille { display: grid; grid-template-columns: repeat(3, 220px); gap: 32px; }
+  @media (max-width: 760px) { .grille { grid-template-columns: 220px; } }
+  figure { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .cadre { width: 220px; height: 220px; border: 1px solid #e6e6e6; display: grid; place-items: center; }
+  figcaption { font-size: 13px; text-align: center; line-height: 1.4; }
+  figcaption b { font-weight: 500; display: block; }
+  .legende { font-size: 11px; color: #000; letter-spacing: .02em; margin-top: 8px; }
+  svg { overflow: visible; }
+
+  /* 1 — le cube qui pivote, avec la flèche courbe dessous */
+  .fleche1 { animation: balance 2.4s cubic-bezier(.45,0,.25,1) infinite; transform-origin: 60px 60px; }
+  @keyframes balance { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+
+  /* 2 — la main qui attrape et glisse */
+  .main { animation: glisse 2.4s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes glisse { 0%, 12% { transform: translateX(-26px) scale(1); } 18% { transform: translateX(-26px) scale(.9); }
+                      55% { transform: translateX(26px) scale(.9); } 62%, 100% { transform: translateX(26px) scale(1); } }
+  .trace { stroke-dasharray: 64; stroke-dashoffset: 64; animation: trace 2.4s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes trace { 0%, 18% { stroke-dashoffset: 64; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .appui { transform-origin: center; transform-box: fill-box; animation: appui 2.4s ease-out infinite; }
+  @keyframes appui { 0%, 14% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1); } 34%, 100% { opacity: 0; transform: scale(1.6); } }
+
+  /* 3 — deux flèches en orbite autour de la boîte */
+  .orbite { animation: tourne 2.8s cubic-bezier(.6,0,.3,1) infinite; transform-origin: 60px 60px; }
+  @keyframes tourne { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<h1>Picto « faire tourner la boîte » — 3 propositions</h1>
+<div class="grille">
+  <figure>
+    <div class="cadre"><div>
+      <canvas id="cube" width="240" height="200" style="width:120px;height:100px;display:block;margin:0 auto"></canvas>
+      <svg width="120" height="30" viewBox="0 30 120 30" style="display:block;margin:4px auto 0"><g class="fleche1">
+        <path d="M28 40 Q60 56 92 40" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+        <path d="M84 36 L93 40 L86 47" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g></svg>
+    </div></div>
+    <figcaption><b>1. Le cube qui pivote</b>Une petite boîte tourne à droite puis à gauche, la flèche suit le mouvement.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="cadre"><svg width="120" height="120" viewBox="0 0 120 120">
+      <path class="trace" d="M30 86 Q60 98 90 86" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+      <g class="main"><g transform="translate(-30 -26) scale(1.5)">
+        <circle class="appui" cx="56" cy="50" r="9" fill="none" stroke="#000" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        <!-- main qui pointe (doigt en haut) -->
+        <path d="M53 50 V36 a3.5 3.5 0 0 1 7 0 V50 M60 47 a3.5 3.5 0 0 1 7 0 v4 M67 49 a3.5 3.5 0 0 1 7 0 v4 M53 52 l-4 -4 a3.2 3.2 0 0 0 -4.6 4.4 l8 10 c3 4 6 6 11 6 h4 c6 0 10 -4 10 -10 V53"
+              fill="#fff" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </g></g>
+    </svg></div>
+    <figcaption><b>2. La main qui glisse</b>Un doigt appuie puis glisse sur le côté : le geste à faire.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="cadre"><svg width="120" height="120" viewBox="0 0 120 120">
+      <path d="M60 44 L76 52 L76 70 L60 78 L44 70 L44 52 Z M44 52 L60 60 L76 52 M60 60 V78" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+      <g class="orbite">
+        <path d="M26 60 A34 34 0 0 1 60 26" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+        <path d="M53 21 L61 26 L54 32" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M94 60 A34 34 0 0 1 60 94" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+        <path d="M67 99 L59 94 L66 88" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg></div>
+    <figcaption><b>3. Les flèches en orbite</b>Deux flèches tournent autour d'une boîte fixe, comme un symbole « 360° ».</figcaption>
+  </figure>
+</div>
+<p class="legende">Trait noir de 2 px, fond blanc, comme le reste du site. Chacun pourrait s'afficher sous la boîte au lancement puis disparaître au premier geste.</p>
+
+<script>
+// picto 1 : une petite boîte en fil noir, faces blanches, qui pivote de ±35° autour de l'axe vertical
+const c = document.getElementById('cube'), x = c.getContext('2d');
+const S = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+const F = [[4,5,6,7],[1,0,3,2],[0,4,7,3],[5,1,2,6],[0,1,5,4],[7,6,2,3]];
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dessiner(now) {
+  const p = (now / 2400) % 1, a = (reduit ? 0 : Math.sin(2 * Math.PI * ease(p)) * 35 + 30) * Math.PI / 180, b = -22 * Math.PI / 180;
+  const pts = S.map(([X, Y, Z]) => {
+    let x1 = X * Math.cos(a) + Z * Math.sin(a), z1 = -X * Math.sin(a) + Z * Math.cos(a);
+    let y1 = Y * Math.cos(b) - z1 * Math.sin(b), z2 = Y * Math.sin(b) + z1 * Math.cos(b);
+    const k = 6 / (6 - z2); return [120 + x1 * 52 * k, 100 + y1 * 52 * k, z2];
+  });
+  x.clearRect(0, 0, 240, 200); x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = '#000'; x.fillStyle = '#fff';
+  F.map(f => ({ f, z: f.reduce((s, i) => s + pts[i][2], 0) })).sort((u, v) => u.z - v.z).forEach(({ f }) => {
+    x.beginPath(); f.forEach((i, k) => x[k ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1])); x.closePath(); x.fill(); x.stroke();
+  });
+  if (!reduit) requestAnimationFrame(dessiner);
+}
+requestAnimationFrame(dessiner);
+</script>
+</body>
+</html>
