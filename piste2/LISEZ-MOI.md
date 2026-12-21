@@ -224,3 +224,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v122** : `piste2/v122/` — grain cuir de la face bleue 1,5× plus petit (tuile sans couture répétée).
 - **v123** : `piste2/v123/` — grain cuir de la face bleue 4× plus petit que la v122.
 - **v124** : `piste2/v124/` — « Nos références » embossé en creux dans le cuir (filtre SVG `#creuxCuir` : ombre interne + lèvre claire).
+- **v125** : `piste2/v125/` — face bleue recomposée d'après le modèle de Sasha : « NOS / RÉFÉRENCES » en Poppins Black capitales calé à gauche, filet dessous, bouton « voir » en bas à droite ; titre et filet embossés dans le cuir ; grain cuir un peu plus grand (25 %). Même chose sur la face qui bascule à l'ouverture des références.
