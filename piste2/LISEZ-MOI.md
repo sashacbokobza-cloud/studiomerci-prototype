@@ -228,3 +228,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v126** : `piste2/v126/` — lettres et filet de la face bleue éclaircis (calque blanc en overlay qui laisse passer le grain du cuir), creux conservé.
 - **v127** : `piste2/v127/` — bouton « voir » plus petit, calé à droite sur le S de RÉFÉRENCES ; sur une face choisie, la boîte attend 20 s sans activité avant de revenir au logo (le tour sur le logo garde 1,25 s).
 - **v128** : `piste2/v128/` — « NOS RÉFÉRENCES » et son filet en dorure à chaud (dégradé or), toujours en creux dans le cuir.
+- **v129** : `piste2/v129/` — dorure du titre et du filet reprise du R de Sasha (dégradé vertical or clair, recalé sur chaque ligne).
