@@ -214,3 +214,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v112** : `piste2/v112/` — comme la v111, la pointe du crayon est redessinée comme un vrai crayon de couleur (mine arrondie, bois taillé, peinture qui remonte en arrondis) et toute l'affiche de la face Manifeste est plus petite et penchée.
 - **v113** : `piste2/v113/` — comme la v112, l'affiche de la face Manifeste reprend le placement et la légère inclinaison du modèle de Sasha (vers la droite) ; le bouton « Lire » redevient la pilule habituelle (rouge sur crème), centrée en bas.
 - **v114** : `piste2/v114/` — comme la v113, la face Manifeste a une texture de papier légèrement abîmé (grain, taches claires) ; son bord droit est usé et effiloché, et le coin en haut à droite porte la trace d'un pli.
+- **v115** : `piste2/v115/` — comme la v114, le drapeau de la face Manifeste flotte en continu (une onde qui part du mât et s'amplifie vers le bout ; immobile si l'animation réduite est demandée).
