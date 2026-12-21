@@ -217,3 +217,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v115** : `piste2/v115/` — comme la v114, le drapeau de la face Manifeste flotte en continu (une onde qui part du mât et s'amplifie vers le bout ; immobile si l'animation réduite est demandée).
 - **v116** : `piste2/v116/` — comme la v115, le bouton « Lire » de la face Manifeste est le même que sur la face jaune : filet noir et texte noir au repos, fond noir au survol.
 - **v117** : `piste2/v117/` — comme la v116 (drapeau qui flotte, bouton à filet noir), sans la texture de papier abîmé ni le coin plié.
+- **v118** : `piste2/v118/` — comme la v117, la face Manifeste reprend le montage de Sasha : fond de papier kraft froissé (`medias/kraft.jpg`, tiré du montage), encre rouge déposée en « produit » sur le papier (les réserves laissent voir le kraft), dessin plus grand et penché, calé sur le montage ; drapeau toujours animé ; bouton « Lire » à filet noir en haut à droite.
