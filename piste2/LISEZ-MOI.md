@@ -200,3 +200,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **picto-v1** : `piste2/picto-v1/` — planche de 3 pictos animés « faire tourner la boîte » (cube qui pivote, main qui glisse, flèches en orbite), à intégrer plus tard au lancement du site.
 - **picto-v2** : `piste2/picto-v2/` — mix des pictos 1 et 2 : la main (index tendu, trois doigts pliés) se pose sur la boîte, appuie, glisse à droite puis revient, et la boîte tourne avec elle ; sans flèche ni trait.
 - **picto-v3** : `piste2/picto-v3/` — comme le picto-v2, la main est une seule silhouette blanche fermée : plus aucun petit trait à l'intérieur (ni lignes des doigts, ni arêtes de la boîte qui transparaissaient).
+- **v101** : `piste2/v101/` — comme la v100, le picto animé « faire tourner la boîte » (picto-v3) apparaît en fondu sous le cube à la fin de l'intro, et s'efface pour de bon au premier geste sur la boîte (caché aussi quand une page ou le menu est ouvert).
