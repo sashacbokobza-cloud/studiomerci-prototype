@@ -221,3 +221,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v119** : `piste2/v119/` — comme la v118, la face Manifeste est recalée sur le nouveau montage de Sasha : dessin plus petit et à peine penché, centré, papier kraft tiré de ce montage, bouton « LIRE » en capitales espacées, plus grand, centré sous « STUDIOMERCI ».
 - **v120** : `piste2/v120/` — comme la v119, sur la face Manifeste le bouton « LIRE » ne se remplit de noir que quand la souris passe sur le bouton lui-même, plus sur toute la face.
 - **v121** : `piste2/v121/` — texture cuir (grain en relief, mode « overlay ») sur la face bleue Nos références, qui reste bleue.
+- **v122** : `piste2/v122/` — grain cuir de la face bleue 1,5× plus petit (tuile sans couture répétée).
