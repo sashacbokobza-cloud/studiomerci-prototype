@@ -1,0 +1,1730 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — piste 2 · Merci (v107)</title>
+<meta name="claude:search" content="Prototype de site en storyscrolling pour un studio : sur fond blanc, un cube contient le logo animé (le I de MERCI salue) et sa base line « votre boîte à idées 100% humain ». Au scroll, le cube tourne : une face rouge « Manifeste Studiomerci » avec un bouton Lire, une face bleu électrique « Nos références », puis il bascule et l’on entre par sa face du dessus, creuse et bordée de blanc, dans un univers 3D très coloré qu’on parcourt au scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Three.js (scène 2) chargé depuis un CDN -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Kaushan+Script&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages faciles ---------- */
+  :root {
+    --noir: #000;
+    --gris: #8a8a8a;
+    --marge: clamp(20px, 4vw, 56px);
+    --header: 88px;
+  }
+  html, body { margin: 0; background: #fff; color: var(--noir); }
+  body { font-family: 'Poppins', system-ui, sans-serif; font-weight: 400; -webkit-font-smoothing: antialiased; }
+  html.intro, html.intro body { overflow: hidden; }   /* pas de scroll pendant l'intro */
+
+  html, body { overflow: hidden; }   /* plus de scroll de page : la boîte se tourne à la souris, à la molette ou par le menu */
+
+  /* Header : burger à droite */
+  .header { position: fixed; inset: 0 0 auto 0; height: var(--header); z-index: 20;
+            display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--marge); pointer-events: none; }
+  .burger { position: relative; width: 44px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer;
+            opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; pointer-events: auto; }
+  .burger.on { opacity: 1; transform: none; }
+  .burger span { position: absolute; left: 8px; right: 8px; height: 1.5px; background: var(--noir);
+                 transition: transform .35s cubic-bezier(.2,.7,.2,1), top .35s cubic-bezier(.2,.7,.2,1); }
+  .burger span:nth-child(1) { top: 17px; }
+  .burger span:nth-child(2) { top: 26px; }
+  .menu-open .burger span:nth-child(1) { top: 21.5px; transform: rotate(45deg); }
+  .menu-open .burger span:nth-child(2) { top: 21.5px; transform: rotate(-45deg); }
+  .menu { position: fixed; inset: 0; z-index: 15; background: #fff; display: flex; flex-direction: column; justify-content: center;
+          padding: 0 var(--marge); gap: .02em; font-size: clamp(29px, 4.8vw, 64px); line-height: 1.05; font-weight: 500; letter-spacing: -0.03em;
+          opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .menu a { color: var(--noir); text-decoration: none; transition: color .2s; }
+  /* au survol, chaque item prend la couleur de sa face du cube */
+  .menu a[data-face="face1"]:hover, .menu a[data-face="face1"]:focus-visible { color: var(--gris); }
+  .menu a[data-face="face2"]:hover, .menu a[data-face="face2"]:focus-visible { color: #d4241c; }
+  .menu a[data-face="face3"]:hover, .menu a[data-face="face3"]:focus-visible { color: #1f3dff; }
+  .menu a[data-face="face4"]:hover, .menu a[data-face="face4"]:focus-visible { color: #ffd400; }
+  .menu a[data-face="dessous"]:hover, .menu a[data-face="dessous"]:focus-visible { color: #3fae2a; }
+  .menu a[data-face="dessus"]:hover, .menu a[data-face="dessus"]:focus-visible { color: #ff6a13; }
+  .menu-open .menu { opacity: 1; pointer-events: auto; }
+
+  /* ---------- Le cube : chaque face fait la taille de l'écran ---------- */
+  .scene { position: fixed; inset: 0; z-index: 1; perspective: 2200px; perspective-origin: 50% 50%; overflow: hidden; background: #fff; }   /* au-dessus de la piste de scroll, pour que les faces soient cliquables */
+  /* le cube a exactement la largeur et la hauteur du logo (calculées par le JS) */
+  .cube { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; will-change: transform; }
+  /* au survol du logo : un arc-en-ciel courbe et diffus file derrière la boîte, de bas à droite vers le haut à gauche, comme une étoile filante */
+  .faisceaux { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .face { position: absolute; inset: 0; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          display: flex; align-items: center; justify-content: center; container-type: size; }
+  .face .ombre { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; }
+  /* face du dessus : carrée, elle montre la scène 2 */
+  /* face du dessus : creuse, avec un fin bord blanc et un halo au début de la bascule */
+  #dessus { background: #d9d7d0; }   /* papier argenté holographique (v107) */
+  #dessus .bord { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+                  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 7px rgba(255,255,255,.18), inset 0 22px 60px rgba(40,0,60,.55), inset 0 -10px 40px rgba(40,0,60,.35); }
+  #dessus .halo { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+                  box-shadow: 0 0 60px 18px rgba(255,255,255,.95), 0 0 160px 60px rgba(255,140,220,.6); opacity: 0; }
+  /* face du dessus : papier holographique argenté à éclats (comme un film « verre brisé ») ; les éclats changent de couleur
+     et s'allument selon l'inclinaison de la boîte et la position de la souris */
+  #dessus .holo { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; --gx: 50%; --gy: 50%;
+                  background: linear-gradient(135deg, #e9e8e3 0%, #cfcdc6 45%, #dedcd5 70%, #c4c2bb 100%); }
+  #dessus .holo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #dessus .holo::after { content: ''; position: absolute; inset: 0;   /* la tache de lumière */
+    background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,.7) 0%, rgba(255,255,255,.2) 30%, rgba(255,255,255,0) 60%);
+    mix-blend-mode: soft-light; }
+  #dessus .aplat { z-index: 1; color: #000; }   /* texte noir, net, au-dessus des reflets */
+  #dessus .lire { border-color: #000; }
+  /* « nos petits SECRETS ! » : sticker façon années 80 — « nos petits » au pinceau noir, puis des lettres en blocs
+     de couleurs pastel cernées et épaissies de noir, un peu de travers ; le tout découpé dans un sticker blanc */
+  #dessus h2.sticker { display: flex; flex-direction: column; align-items: center; margin: 0 0 3.4cqw; letter-spacing: 0; font-weight: 400;
+    transform: rotate(-3deg); filter: drop-shadow(.07em 0 0 #fff) drop-shadow(-.07em 0 0 #fff) drop-shadow(0 .07em 0 #fff) drop-shadow(0 -.07em 0 #fff) drop-shadow(.07em 0 0 #fff) drop-shadow(-.07em 0 0 #fff) drop-shadow(0 .07em 0 #fff) drop-shadow(0 -.07em 0 #fff); }
+  #dessus h2.sticker .script { font-family: 'Kaushan Script', cursive; font-size: 10cqw; line-height: 1; color: #111;
+    transform: translate(-.25em, 0) rotate(-4deg); position: relative; z-index: 1; margin-bottom: .02em; line-height: .95; }
+  #dessus h2.sticker .blocs { display: flex; font-family: 'Luckiest Guy', 'Poppins', sans-serif; font-size: 12.5cqw; line-height: 1; }
+  #dessus h2.sticker .blocs i { font-style: normal; color: var(--c); display: inline-block; margin: 0 -.01em;
+    transform: translateY(var(--y)) rotate(var(--r)); text-shadow: 0.045em 0.000em 0 #111, 0.042em 0.017em 0 #111, 0.032em 0.032em 0 #111, 0.017em 0.042em 0 #111, 0.000em 0.045em 0 #111, -0.017em 0.042em 0 #111, -0.032em 0.032em 0 #111, -0.042em 0.017em 0 #111, -0.045em 0.000em 0 #111, -0.042em -0.017em 0 #111, -0.032em -0.032em 0 #111, -0.017em -0.042em 0 #111, -0.000em -0.045em 0 #111, 0.017em -0.042em 0 #111, 0.032em -0.032em 0 #111, 0.042em -0.017em 0 #111, 0.075em 0.030em 0 #111, 0.069em 0.052em 0 #111, 0.053em 0.069em 0 #111, 0.030em 0.075em 0 #111, 0.008em 0.069em 0 #111, -0.009em 0.052em 0 #111, -0.015em 0.030em 0 #111, -0.009em 0.008em 0 #111, 0.007em -0.009em 0 #111, 0.030em -0.015em 0 #111, 0.053em -0.009em 0 #111, 0.069em 0.007em 0 #111, 0.095em 0.050em 0 #111, 0.089em 0.072em 0 #111, 0.073em 0.089em 0 #111, 0.050em 0.095em 0 #111, 0.028em 0.089em 0 #111, 0.011em 0.072em 0 #111, 0.005em 0.050em 0 #111, 0.011em 0.028em 0 #111, 0.027em 0.011em 0 #111, 0.050em 0.005em 0 #111, 0.073em 0.011em 0 #111, 0.089em 0.027em 0 #111, 0.115em 0.070em 0 #111, 0.109em 0.092em 0 #111, 0.093em 0.109em 0 #111, 0.070em 0.115em 0 #111, 0.048em 0.109em 0 #111, 0.031em 0.092em 0 #111, 0.025em 0.070em 0 #111, 0.031em 0.048em 0 #111, 0.047em 0.031em 0 #111, 0.070em 0.025em 0 #111, 0.093em 0.031em 0 #111, 0.109em 0.047em 0 #111, 0.135em 0.090em 0 #111, 0.129em 0.112em 0 #111, 0.113em 0.129em 0 #111, 0.090em 0.135em 0 #111, 0.068em 0.129em 0 #111, 0.051em 0.112em 0 #111, 0.045em 0.090em 0 #111, 0.051em 0.068em 0 #111, 0.067em 0.051em 0 #111, 0.090em 0.045em 0 #111, 0.113em 0.051em 0 #111, 0.129em 0.067em 0 #111; }
+  #dessus h2.sticker .blocs .excl { margin-left: .04em; }
+  .monde { position: absolute; inset: 0; }
+  .plein { position: fixed; inset: 0; z-index: 4; display: none; }
+  .plein .monde { position: absolute; inset: 0; }
+  body.en-scene2 .plein { display: block; }
+  body.en-scene2 .scene { visibility: hidden; }
+  #face1 { background: transparent; }   /* le logo déborde pendant son salut */
+
+  /* Face 1 : le logo */
+  .logo { display: block; width: 100%; }
+  #face1 { flex-direction: column; gap: 3cqw; }
+  .baseline { margin: 0; font-size: 3.4cqw; font-weight: 400; letter-spacing: .01em; color: var(--noir);
+              opacity: 0; transform: translateY(6px); transition: opacity .9s ease, transform .9s ease; }
+  .baseline.on { opacity: 1; transform: none; }
+  .logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* Faces 2 et 3 : un titre sur un aplat de couleur */
+  .aplat { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           gap: 6cqw; text-align: center; color: #fff; text-decoration: none; padding: 8cqw; box-sizing: border-box; }
+  .aplat h2 { margin: 0; font-size: 9cqw; line-height: 1.02; font-weight: 500; letter-spacing: -0.035em; }
+  #face2 { background: #d4241c; }   /* rouge du gant en caoutchouc */
+  #face3 { background: #1f3dff; }   /* bleu électrique */
+  #face4 { background: #ffd400; }   /* jaune banane */
+  #face4 .aplat { color: #000; }
+  #face4 .lire { border-color: #000; }
+  #face4 a.aplat:hover .lire, #face4 a.aplat:focus-visible .lire { background: #000; color: #ffd400; }
+  #dessous { background: #3fae2a; } /* vert de la table de ping-pong */
+  #dessous a.aplat:hover .lire, #dessous a.aplat:focus-visible .lire { color: #3fae2a; }
+  /* la boîte se tourne à la souris */
+  /* le curseur devient une main qui attrape sur les arêtes de la boîte */
+  .scene.tournable.sur-arete, .scene.tournable.sur-arete * { cursor: grab !important; }
+  .halo-aretes { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
+  html.refs-ouvert .halo-aretes, html.boite-ouverte .halo-aretes { display: none; }
+  .scene.tourne, .scene.tourne * { cursor: grabbing !important; }
+  /* picto « faire tourner la boîte » : sous le cube après l'intro, jusqu'au premier geste sur la boîte */
+  .picto-tourner { position: fixed; left: 50%; top: calc(50% + var(--demi-cube, 200px) + 14px); width: 64px; height: 64px; margin-left: -32px;
+                   z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .picto-tourner.visible { opacity: 1; transition-delay: .4s; }
+  .picto-tourner canvas, .picto-tourner svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  html.refs-ouvert .picto-tourner, html.manif-ouvert .picto-tourner, html.compo-ouverte .picto-tourner, html.boite-ouverte .picto-tourner,
+  body.menu-open .picto-tourner { opacity: 0; transition-delay: 0s; }
+  .scene, .scene * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* tourner la boîte ne surligne pas ses textes */
+  .scene.tourne .aplat { pointer-events: none; }
+  a.aplat { cursor: pointer; }
+  /* survol des faces 2 et 3 : un léger voile noir qui arrive en fondu lent */
+  #face4 .aplat::after, #dessous .aplat::after, #face2 .aplat::after, #face3 .aplat::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0;
+           transition: opacity 1.2s ease; pointer-events: none; }
+  .face .aplat:hover::after { opacity: .18; }
+  .face .aplat > * { position: relative; z-index: 1; }
+  button.aplat { border: 0; margin: 0; background: none; font: inherit; cursor: pointer; width: 100%; }
+  button.aplat:focus-visible { outline: 3px solid #fff; outline-offset: -10px; }
+  /* Nos références : la grille (essai v15) s'ouvre par-dessus le cube, la face bleue se cale exactement sur la face 3 */
+  .refs { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 10; background: transparent;
+          visibility: hidden; pointer-events: none; }
+  .refs-ouvert .refs { visibility: visible; pointer-events: auto; }
+  html.refs-ouvert, html.refs-ouvert body { overflow: hidden; }
+  .refs-ouvert .hint { visibility: hidden; }
+  .refs-ouvert #face3 { visibility: hidden; }
+  /* Dans la boîte */
+  .boite { position: fixed; inset: 0; z-index: 10; visibility: hidden; }
+  .boite canvas { position: absolute; inset: 0; display: block; }
+  .boite-ouverte .boite { visibility: visible; }
+  .boite-ouverte .scene { visibility: hidden; }
+  .boite-ouverte .hint { visibility: hidden; }
+  .boite-aide { position: absolute; left: 0; right: 0; bottom: 28px; margin: 0; text-align: center; font-size: 12px; letter-spacing: .14em;
+                text-transform: uppercase; color: var(--gris); pointer-events: none; opacity: 0; transition: opacity .6s .9s; z-index: 1; }
+  .boite-ouverte .boite-aide { opacity: 1; }
+  .boite-credits { position: absolute; left: 16px; bottom: 10px; margin: 0; font-size: 9px; color: #b5b5b5; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .6s 1.2s; }
+  .boite-ouverte .boite-credits { opacity: 1; }
+  .boite-fermer { position: absolute; right: 0; bottom: 0; width: 88px; height: 88px; border: 0; padding: 0; background: #ff6a13; cursor: pointer;
+                  opacity: 0; transition: opacity .4s 1.2s; z-index: 1; }
+  .boite-fermer::before, .boite-fermer::after { content: ""; position: absolute; left: 30%; right: 30%; top: 50%; height: 2px; margin-top: -1px; background: #fff; transform: rotate(45deg); }
+  .boite-fermer::after { transform: rotate(-45deg); }
+  .boite-ouverte .boite-fermer { opacity: 1; }
+  .boite-fermer:focus-visible { outline: 3px solid #000; outline-offset: -6px; }   /* la face de la grille la remplace : on ne la voit plus derrière pendant le dézoom */
+  .lire { display: inline-flex; align-items: center; gap: .6em; font-size: 3.2cqw; font-weight: 500; padding: .7em 1.6em;
+          border: 1.5px solid #fff; border-radius: 999px; transition: background .25s, color .25s; }
+  a.aplat:hover .lire, a.aplat:focus-visible .lire { background: #fff; color: #d4241c; }
+  button.aplat:hover .lire, button.aplat:focus-visible .lire { background: #fff; color: #1f3dff; }
+  #dessus a.aplat:hover .lire, #dessus a.aplat:focus-visible .lire { background: #000; color: #fff; }
+  a.aplat:focus-visible { outline: 3px solid #fff; outline-offset: -10px; }
+
+  /* text-machine : les lettres apparaissent une à une, avec un curseur */
+  .c { visibility: hidden; }
+  .c.v { visibility: visible; }
+  .c.caret { position: relative; }
+  .c.caret::after { content: ""; position: absolute; right: -3px; top: .15em; bottom: .1em; width: 2px; background: var(--noir);
+                    animation: blink 1s steps(1) infinite; visibility: visible; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Invitation à scroller */
+  .hint { opacity: 0; position: fixed; left: 0; right: 0; bottom: 28px; text-align: center; font-size: 12px; letter-spacing: .14em;
+          text-transform: uppercase; color: var(--gris); transition: opacity .4s; z-index: 5; pointer-events: none; }
+  .hint i { display: block; width: 1px; height: 28px; margin: 10px auto 0; background: var(--gris); animation: drop 1.6s infinite ease-in-out; transform-origin: top; }
+  @keyframes drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  /* Chargement : pourcentage + barre noire, à la place du bouton « Défiler » */
+  .chargement { position: fixed; left: 50%; bottom: 34px; width: 160px; margin-left: -80px; z-index: 6; text-align: center;
+                font-size: 12px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--noir);
+                transition: opacity .5s; }
+  .chargement.fini { opacity: 0; }
+  .barre { height: 2px; margin-top: 8px; background: #e6e6e6; overflow: hidden; }
+  .barre i { display: block; height: 100%; width: 0; background: var(--noir); }
+
+  /* ---------- Le coin de page : en bas à droite, un petit coin relevé ; au clic, toute la page se tourne
+     en diagonale vers le haut à gauche et dévoile « Composition du site » ---------- */
+  .scene, .halo-aretes, .chargement { clip-path: var(--pli, none); }
+  .pli { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 7; pointer-events: none; }
+  .coin { position: fixed; right: 0; bottom: 0; width: 92px; height: 92px; z-index: 8; border: 0; padding: 0; background: none; cursor: pointer;
+          clip-path: polygon(100% 0, 100% 100%, 0 100%); opacity: 0; pointer-events: none; }
+  .coin.on { pointer-events: auto; }
+  .coin-retour { position: fixed; left: 0; top: 0; width: min(72px, 12vw); height: 100vh; z-index: 8; border: 0; padding: 0; background: none; cursor: pointer;
+                 pointer-events: none; }
+  html.compo-ouverte .coin-retour.on { pointer-events: auto; }
+  /* le son : un petit picto discret en bas à gauche pour couper ou remettre tous les sons du site */
+  .son-bouton { position: fixed; left: 14px; bottom: 14px; z-index: 9; width: 42px; height: 42px; padding: 8px; border: 0; background: none;
+                color: #555; opacity: .85; cursor: pointer; transition: opacity .2s, color .2s; }
+  .son-bouton:hover, .son-bouton:focus-visible { opacity: 1; color: var(--noir); }
+  .son-bouton svg { display: block; width: 100%; height: 100%; }
+  .son-bouton .coupe { display: none; }
+  .son-bouton[aria-pressed="true"] .coupe { display: inline; }
+  .son-bouton[aria-pressed="true"] .ondes { display: none; }
+  .coin:focus-visible { outline: 2px solid #1f3dff; outline-offset: -6px; }
+  .compo { position: fixed; inset: 0; z-index: 0; background: #fff; overflow: hidden; }
+  .compo canvas { display: none; }   /* plus de grille en arrière-plan */
+  /* « Composition du site » d'après la maquette de Sasha : petit titre espacé, ingrédients, la note, un filet, puis le graphique en colonnes */
+  .compo-contenu { position: absolute; left: max(calc(min(72px, 12vw) + 24px), 11.8vw); right: 6vw; top: 50%; transform: translateY(-50%);
+                   max-width: 1060px; max-height: 92vh; overflow-y: auto; scrollbar-width: none; color: #1f3dff; }
+  .compo-contenu h2 { margin: 0 0 2.4em; font-size: 14px; font-weight: 500; letter-spacing: .62em; text-transform: uppercase; line-height: 1; }
+  .compo-contenu .ingredients { margin: 0 0 3.2em; font-size: 14px; font-weight: 300; line-height: 1.45; }
+  .compo-contenu .ingredients b { font-weight: 600; }
+  .compo-note { margin: 0; padding-top: 2.4em; border-top: 1px solid #dfe3fd; font-size: 17px; font-weight: 500; line-height: 1.45; }
+  .compo-detail { margin-top: 2.8em; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+                  grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 2.2em 56px; align-items: start; font-size: 14px; }
+  .compo-detail .metier { display: grid; grid-template-columns: minmax(0, 345px) 3.2em; column-gap: 1.2em; row-gap: .45em; align-items: center; }
+  .compo-detail .nom { grid-column: 1 / -1; font-weight: 400; }
+  .compo-detail .barre { display: flex; height: 14px; background: #dfe3fd; }
+  .compo-detail .barre i { display: block; height: 100%; background: #1f3dff; }
+  .compo-detail .val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .compo-detail .legende { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 1em 1.3em; border: 1px solid #dfe3fd; line-height: 2; }
+  .compo-detail .legende p { margin: 0 0 .2em; font-weight: 300; }
+  .compo-detail .legende span { display: flex; align-items: center; gap: .7em; font-size: 1.15em; font-weight: 500; }
+  .compo-detail .legende b { display: inline-block; width: 15px; height: 15px; }
+  .compo-detail .humain { background: #1f3dff; }
+  .compo-detail .ia { background: #dfe3fd; }
+  @media (max-width: 760px) {
+    .compo-contenu { left: calc(min(72px, 12vw) + 56px); right: 20px; top: 84px; bottom: 90px; transform: none; max-height: none; }
+    .compo-contenu h2 { font-size: 13px; letter-spacing: .3em; line-height: 1.5; margin-bottom: 1.6em; }
+    .compo-contenu .ingredients, .compo-detail { font-size: 13px; }
+    .compo-note { font-size: 15px; }
+    .compo-contenu .ingredients { margin-bottom: 2em; }
+    .compo-detail { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; gap: 1.4em; }
+    .compo-detail .legende { grid-column: auto; grid-row: auto; justify-self: start; }
+  }
+  .compo-fermer { position: absolute; right: 2px; bottom: 2px; width: 56px; height: 56px; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; }
+  .compo-fermer::before, .compo-fermer::after { content: ""; position: absolute; left: 14px; right: 14px; top: 50%; height: 1.5px; margin-top: -.75px; background: #1f3dff; transform: rotate(45deg); }
+  .compo-fermer::after { transform: rotate(-45deg); }
+  .compo-fermer:hover, .compo-fermer:focus-visible { background: rgba(31,61,255,.08); outline: none; }
+  html:not(.compo-ouverte) .compo { visibility: hidden; }
+
+  /* ---------- Le manifeste : « Lire » sur la face rouge. Le carré rouge part se coller en bas à droite (comme le carré bleu
+     des références : même taille, même mouvement, même croix) et le texte du manifeste apparaît, en colonne étroite ---------- */
+  .manif { position: fixed; inset: 0; z-index: 10; background: #fff; overflow-y: auto; opacity: 0; visibility: hidden;
+           transition: opacity .5s ease, visibility 0s linear .5s; }
+  html.manif-ouvert .manif.active { opacity: 1; visibility: visible; transition: opacity .5s ease .15s, visibility 0s; }
+  html.manif-ouvert, html.manif-ouvert body { overflow: hidden; }
+  html.manif-ouvert .son-bouton, html.manif-ouvert .hint { visibility: hidden; }
+  /* la page d'après la maquette de Sasha : titre rouge, chapeau, puis deux volets dépliables (les 7 principes ouverts, l'IA fermée) */
+  .manif-texte { max-width: 1390px; margin: 0; padding: calc(var(--header, 64px) + 6vh) 0 22vh 8vw; margin-right: max(14vw, 120px); color: #444; }
+  .manif-texte h1 { margin: 0; font-size: clamp(40px, 3.6vw, 66px); line-height: 1.1; font-weight: 500; letter-spacing: -0.005em; color: #d4241c; }
+  .manif-texte .chapeau { margin: clamp(40px, 6vw, 110px) 0 clamp(48px, 6vw, 110px); max-width: 46em; font-size: clamp(19px, 1.65vw, 30px); line-height: 1.3; font-weight: 400; }
+  .volets { border: 1px solid #e6e6e6; }
+  .volet + .volet { border-top: 1px solid #e6e6e6; }
+  .volet-tete { display: flex; align-items: stretch; width: 100%; margin: 0; padding: 0; border: 0; border-bottom: 1px solid transparent; background: none; font: inherit; color: inherit;
+                text-align: left; cursor: pointer; transition: border-color .3s; }
+  .volet.ouvert .volet-tete { border-bottom-color: #e6e6e6; }
+  .volet-tete .titre { flex: 1; padding: clamp(22px, 2.2vw, 40px) clamp(24px, 4.8vw, 88px); font-size: clamp(20px, 1.65vw, 30px); font-weight: 500; }
+  .volet-tete .fleche { flex: 0 0 clamp(64px, 7.2vw, 133px); border-left: 1px solid #e6e6e6; display: grid; place-items: center; }
+  .volet-tete .fleche svg { width: clamp(26px, 2.4vw, 46px); height: auto; color: #d4241c; transform: rotate(180deg); transition: transform .4s cubic-bezier(.5,0,.15,1); }
+  .volet.ouvert .volet-tete .fleche svg { transform: none; }
+  .volet-tete:hover .titre, .volet-tete:focus-visible .titre { color: #d4241c; }
+  .volet-tete:focus-visible { outline: 2px solid #d4241c; outline-offset: -2px; }
+  .volet-corps { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.5,0,.15,1); }
+  .volet.ouvert .volet-corps { grid-template-rows: 1fr; }
+  .volet-corps > div { overflow: hidden; }
+  .volet-corps .dedans { padding: clamp(24px, 2.6vw, 48px) clamp(24px, 4.6vw, 84px) clamp(40px, 5vw, 96px); }
+  .principes { margin: 0; padding: 0; list-style: none; font-size: clamp(16px, 1.3vw, 23px); line-height: 1.4; }
+  .principes li { margin: 0 0 1.05em; }
+  .principes b { font-weight: 600; color: #3a3a3a; }
+  .principes i { font-weight: 300; }
+  .ia { max-width: 47em; font-size: clamp(16px, 1.18vw, 21px); line-height: 1.55; }
+  .ia p { margin: 0 0 1.5em; font-weight: 400; }
+  .ia p:last-child { margin-bottom: 0; }
+  .ia b { font-weight: 600; color: #3a3a3a; }
+  @media (max-width: 760px) {
+    .manif-texte { padding-left: 22px; margin-right: 22px; }
+    .volet-tete .titre { padding: 20px; }
+    .volet-corps .dedans { padding: 20px 20px 36px; }
+  }
+  .manif-carre { position: fixed; z-index: 11; display: none; margin: 0; padding: 0; border: 0; background: var(--fond, #d4241c); color: var(--encre, #fff); font: inherit; cursor: pointer;
+                 container-type: size; transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.5,0,.15,1); }
+  .manif-carre.on { display: block; }
+  .manif-carre.net { transition: none; }
+  .manif-carre .aplat { pointer-events: none; transition: opacity .3s ease, transform .5s ease; }
+  .manif-carre.loin .aplat { opacity: 0; transform: scale(.6); }
+  /* la croix : deux traits blancs, comme celle des références (34 % du carré, traits de 5 px qui en font 2 une fois rétrécis) */
+  .manif-carre .croix { position: absolute; left: 33%; top: 33%; width: 34%; height: 34%; opacity: 0; transition: opacity .3s ease; }
+  .manif-carre .croix::before, .manif-carre .croix::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 5px; margin-top: -2.5px;
+                 background: #fff; transform: rotate(0deg); transition: transform .6s cubic-bezier(.5,0,.15,1); }
+  .manif-carre.loin .croix { opacity: 1; transition: opacity .3s ease .2s; }
+  .manif-carre.loin .croix::before { transform: rotate(45deg); }
+  .manif-carre.loin .croix::after { transform: rotate(-45deg); }
+  .manif-carre.loin:hover .croix, .manif-carre.loin:focus-visible .croix { background: rgba(255,255,255,.15); border-radius: 50%; }
+  .manif-carre:focus-visible { outline: none; }
+  .face.cachee { visibility: hidden; }
+  html.manif-ouvert.manif-ferme .manif.active { opacity: 0; transition: opacity .45s ease; }
+  /* Qui sommes-nous (jaune : titre et croix en noir) et Contact (vert) : mêmes pages que le manifeste */
+  #qui .manif-texte h1 { color: #000; }
+  #contact .manif-texte h1 { color: #3fae2a; }
+  .coordonnees { margin: 0; padding: 0; list-style: none; font-size: clamp(19px, 1.65vw, 30px); line-height: 1.6; }
+  #contact .chapeau { margin-bottom: 1.4em; }
+  .intro-coord { margin: 0 0 .6em; font-size: clamp(19px, 1.65vw, 30px); line-height: 1.3; }
+  .coordonnees li::before { content: "– "; }
+  .coordonnees a { color: inherit; font-weight: 500; text-decoration: none; border-bottom: 1.5px solid #3fae2a; }
+  .coordonnees a:hover, .coordonnees a:focus-visible { color: #3fae2a; outline: none; }
+  .manif-texte .provisoire p { margin: 0 0 1.3em; max-width: 47em; font-size: clamp(16px, 1.18vw, 21px); line-height: 1.55; }
+  .manif-carre .croix::before, .manif-carre .croix::after { background: var(--encre, #fff); }
+  .manif-carre .aplat { color: var(--encre, #fff); }
+  .manif-carre .lire { border-color: var(--encre, #fff); }
+  html.compo-visible .compo { visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .hint i, .c.caret::after { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<button class="son-bouton" id="sonBouton" type="button" aria-label="Couper le son" aria-pressed="false" title="Son">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6.2 8.5H5a1.5 1.5 0 0 0-1.5 1.5v4A1.5 1.5 0 0 0 5 15.5h1.2q.55 0 1 .3l3.3 2.1a1 1 0 0 0 1.5-.8V6.9a1 1 0 0 0-1.5-.8L7.2 8.2q-.45.3-1 .3z"/>
+    <g class="ondes"><path d="M14.8 9.6a3.4 3.4 0 0 1 0 4.8"/><path d="M17.3 7.2a6.8 6.8 0 0 1 0 9.6"/></g>
+    <g class="coupe"><path d="M14.6 10.1l3.8 3.8"/><path d="M18.4 10.1l-3.8 3.8"/></g>
+  </svg>
+</button>
+<script>
+  /* son on / off : le choix du visiteur est gardé d'une visite à l'autre ; chaque bruitage du site vérifie window.sonCoupe */
+  (() => {
+    const b = document.getElementById('sonBouton');
+    const maj = () => { b.setAttribute('aria-pressed', window.sonCoupe); b.setAttribute('aria-label', window.sonCoupe ? 'Remettre le son' : 'Couper le son'); };
+    try { window.sonCoupe = localStorage.getItem('studiomerci-son') === 'off'; } catch (e) { window.sonCoupe = false; }
+    maj();
+    b.addEventListener('click', () => {
+      window.sonCoupe = !window.sonCoupe; maj();
+      try { localStorage.setItem('studiomerci-son', window.sonCoupe ? 'off' : 'on'); } catch (e) {}
+    });
+  })();
+</script>
+<nav class="menu" aria-label="Menu principal">
+  <a href="#accueil" data-face="face1">Accueil</a>
+  <a href="#manifeste" data-face="face2">Manifeste</a>
+  <a href="#references" data-face="face3">Nos références</a>
+  <a href="#qui-sommes-nous" data-face="face4">Qui sommes-nous</a>
+  <a href="#contact" data-face="dessous">Contact</a>
+  <a href="#dans-la-boite" data-face="dessus">Secrets de fabrication</a>
+</nav>
+
+<div class="picto-tourner" id="pictoTourner" aria-hidden="true">
+  <canvas width="240" height="240"></canvas>
+  <svg viewBox="0 0 120 120">
+    <g class="main">
+      <circle class="appui" cx="56" cy="40" r="7" fill="none" stroke="#000" stroke-width="1.5"/>
+      <path d="M53 52 V36 a3.5 3.5 0 0 1 7 0 V47 a3.5 3.5 0 0 1 7 0 V49 a3.5 3.5 0 0 1 7 0 V51 a3.5 3.5 0 0 1 7 0 V58 c0 6 -4 10 -10 10 h-8 c-5 0 -8 -2 -11 -6 l-8 -10 a3.2 3.2 0 0 1 4.6 -4.4 l4 4 Z"
+            fill="#fff" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</div>
+<div class="scene" id="scene">
+  <canvas class="faisceaux" id="faisceaux" aria-hidden="true"></canvas>
+  <div class="cube" id="cube">
+
+    <!-- Face 1 : le logo animé -->
+    <section class="face" id="face1">
+      <a class="logo" id="logo" href="#" aria-label="studiomerci, accueil">
+<svg id="logoSvg" viewBox="21.54 23.93 272.92 132.91" aria-label="studiomerci">
+<g id="studio">
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 33.445312 82.179688 C 30.230469 80.804688 27.6875 78.828125 25.820312 76.242188 C 23.949219 73.660156 22.988281 70.609375 22.933594 67.089844 L 35.300781 67.089844 C 35.464844 69.453125 36.300781 71.324219 37.816406 72.695312 C 39.328125 74.070312 41.402344 74.757812 44.039062 74.757812 C 46.734375 74.757812 48.851562 74.113281 50.390625 72.820312 C 51.929688 71.53125 52.699219 69.839844 52.699219 67.75 C 52.699219 66.046875 52.175781 64.644531 51.132812 63.546875 C 50.085938 62.445312 48.78125 61.578125 47.214844 60.949219 C 45.648438 60.316406 43.492188 59.613281 40.742188 58.84375 C 37.003906 57.746094 33.96875 56.660156 31.632812 55.589844 C 29.296875 54.515625 27.289062 52.894531 25.613281 50.722656 C 23.9375 48.554688 23.097656 45.652344 23.097656 42.023438 C 23.097656 38.617188 23.949219 35.648438 25.65625 33.121094 C 27.355469 30.59375 29.75 28.65625 32.828125 27.308594 C 35.90625 25.960938 39.421875 25.289062 43.382812 25.289062 C 49.316406 25.289062 54.140625 26.730469 57.851562 29.617188 C 61.5625 32.503906 63.609375 36.53125 63.996094 41.695312 L 51.296875 41.695312 C 51.183594 39.71875 50.347656 38.082031 48.78125 36.789062 C 47.214844 35.5 45.140625 34.851562 42.554688 34.851562 C 40.300781 34.851562 38.5 35.429688 37.15625 36.585938 C 35.808594 37.738281 35.136719 39.414062 35.136719 41.613281 C 35.136719 43.152344 35.644531 44.429688 36.660156 45.445312 C 37.679688 46.464844 38.941406 47.289062 40.453125 47.921875 C 41.964844 48.554688 44.09375 49.28125 46.84375 50.105469 C 50.582031 51.207031 53.632812 52.304688 55.996094 53.402344 C 58.359375 54.503906 60.394531 56.152344 62.097656 58.351562 C 63.800781 60.550781 64.652344 63.433594 64.652344 67.007812 C 64.652344 70.085938 63.855469 72.945312 62.261719 75.582031 C 60.667969 78.222656 58.332031 80.324219 55.253906 81.890625 C 52.175781 83.457031 48.519531 84.238281 44.289062 84.238281 C 40.277344 84.238281 36.660156 83.554688 33.445312 82.179688 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 108.847656 26.113281 L 108.847656 35.429688 L 93.511719 35.429688 L 93.511719 83.664062 L 81.964844 83.664062 L 81.964844 35.429688 L 66.632812 35.429688 L 66.632812 26.113281 Z M 108.847656 26.113281 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 123.6875 26.113281 L 123.6875 61.730469 C 123.6875 65.632812 124.703125 68.613281 126.738281 70.675781 C 128.769531 72.738281 131.628906 73.769531 135.3125 73.769531 C 139.050781 73.769531 141.933594 72.738281 143.96875 70.675781 C 146 68.613281 147.019531 65.632812 147.019531 61.730469 L 147.019531 26.113281 L 158.644531 26.113281 L 158.644531 61.648438 C 158.644531 66.542969 157.585938 70.675781 155.472656 74.058594 C 153.355469 77.4375 150.523438 79.980469 146.976562 81.683594 C 143.433594 83.390625 139.488281 84.238281 135.144531 84.238281 C 130.859375 84.238281 126.96875 83.390625 123.480469 81.683594 C 119.988281 79.980469 117.226562 77.4375 115.195312 74.058594 C 113.160156 70.675781 112.144531 66.542969 112.144531 61.648438 L 112.144531 26.113281 Z M 123.6875 26.113281 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 198.550781 68.902344 C 201.847656 65.605469 203.496094 60.960938 203.496094 54.96875 C 203.496094 48.980469 201.847656 44.292969 198.550781 40.914062 C 195.25 37.53125 190.578125 35.839844 184.535156 35.839844 L 176.371094 35.839844 L 176.371094 73.851562 L 184.535156 73.851562 C 190.578125 73.851562 195.25 72.203125 198.550781 68.902344 M 200.902344 29.660156 C 205.488281 32.023438 209.035156 35.386719 211.535156 39.757812 C 214.039062 44.128906 215.289062 49.199219 215.289062 54.96875 C 215.289062 60.742188 214.039062 65.785156 211.535156 70.101562 C 209.035156 74.414062 205.488281 77.753906 200.902344 80.117188 C 196.308594 82.480469 190.992188 83.664062 184.945312 83.664062 L 164.828125 83.664062 L 164.828125 26.113281 L 184.945312 26.113281 C 190.992188 26.113281 196.308594 27.292969 200.902344 29.660156 "/>
+<path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 230.539062 83.664062 L 218.996094 83.664062 L 218.996094 26.113281 L 230.539062 26.113281 Z M 230.539062 83.664062 "/>
+</g>
+<g id="merci">
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 87.160156 97.382812 L 87.160156 154.933594 L 75.621094 154.933594 L 75.621094 117.5 L 60.199219 154.933594 L 51.460938 154.933594 L 35.960938 117.5 L 35.960938 154.933594 L 24.417969 154.933594 L 24.417969 97.382812 L 37.527344 97.382812 L 55.832031 140.175781 L 74.136719 97.382812 Z M 87.160156 97.382812 "/>
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 109.585938 106.699219 L 109.585938 121.128906 L 128.964844 121.128906 L 128.964844 130.28125 L 109.585938 130.28125 L 109.585938 145.535156 L 131.4375 145.535156 L 131.4375 154.933594 L 98.046875 154.933594 L 98.046875 97.300781 L 131.4375 97.300781 L 131.4375 106.699219 Z M 109.585938 106.699219 "/>
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 152.957031 123.851562 L 162.601562 123.851562 C 165.734375 123.851562 168.070312 123.09375 169.609375 121.585938 C 171.148438 120.074219 171.917969 117.96875 171.917969 115.277344 C 171.917969 112.636719 171.148438 110.589844 169.609375 109.132812 C 168.070312 107.679688 165.734375 106.949219 162.601562 106.949219 L 152.957031 106.949219 Z M 171.09375 154.933594 L 158.398438 132.507812 L 152.957031 132.507812 L 152.957031 154.933594 L 141.414062 154.933594 L 141.414062 97.382812 L 163.015625 97.382812 C 167.46875 97.382812 171.257812 98.167969 174.394531 99.734375 C 177.523438 101.300781 179.875 103.417969 181.441406 106.082031 C 183.007812 108.75 183.792969 111.730469 183.792969 115.027344 C 183.792969 118.820312 182.691406 122.242188 180.492188 125.292969 C 178.292969 128.34375 175.023438 130.445312 170.683594 131.601562 L 184.453125 154.933594 Z M 171.09375 154.933594 "/>
+<path fill-rule="nonzero" fill="rgb(0%, 0%, 0%)" fill-opacity="1" d="M 194.796875 110.867188 C 197.355469 106.386719 200.84375 102.898438 205.269531 100.394531 C 209.695312 97.894531 214.65625 96.644531 220.152344 96.644531 C 226.582031 96.644531 232.214844 98.289062 237.054688 101.589844 C 241.890625 104.886719 245.273438 109.449219 247.195312 115.277344 L 233.921875 115.277344 C 232.601562 112.527344 230.746094 110.46875 228.355469 109.09375 C 225.964844 107.71875 223.203125 107.03125 220.070312 107.03125 C 216.714844 107.03125 213.734375 107.8125 211.125 109.382812 C 208.511719 110.945312 206.476562 113.160156 205.023438 116.019531 C 203.566406 118.875 202.839844 122.230469 202.839844 126.078125 C 202.839844 129.871094 203.566406 133.210938 205.023438 136.09375 C 206.476562 138.980469 208.511719 141.207031 211.125 142.773438 C 213.734375 144.339844 216.714844 145.121094 220.070312 145.121094 C 223.203125 145.121094 225.964844 144.421875 228.355469 143.019531 C 230.746094 141.621094 232.601562 139.542969 233.921875 136.796875 L 247.195312 136.796875 C 245.273438 142.679688 241.902344 147.253906 237.09375 150.523438 C 232.285156 153.792969 226.636719 155.429688 220.152344 155.429688 C 214.65625 155.429688 209.695312 154.179688 205.269531 151.679688 C 200.84375 149.175781 197.355469 145.699219 194.796875 141.25 C 192.242188 136.796875 190.964844 131.738281 190.964844 126.078125 C 190.964844 120.417969 192.242188 115.34375 194.796875 110.867188 "/>
+<path id="dos" fill="#000" d=""/>
+<rect id="jambes" fill="#000" x="256.59375" y="126.1601565" width="11.542969000000028" height="28.7734375"/>
+<!-- I d'un seul tenant pendant l'arrivée (évite la ligne de raccord en fondu) -->
+<rect id="iEntier" fill="#000" x="256.59375" y="97.386719" width="11.542969000000028" height="57.546875"/>
+</g>
+<g id="buste">
+  <path id="corps" fill="#000" d=""/>
+  <g id="tete"><path fill-rule="nonzero" fill="rgb(53.726196%, 53.726196%, 53.726196%)" fill-opacity="1" d="M 272.835938 71.582031 C 275.476562 70.015625 277.539062 67.777344 279.019531 64.863281 C 280.503906 61.953125 281.246094 58.570312 281.246094 54.722656 C 281.246094 50.875 280.503906 47.507812 279.019531 44.621094 C 277.539062 41.738281 275.476562 39.527344 272.835938 37.984375 C 270.199219 36.445312 267.148438 35.675781 263.683594 35.675781 C 260.222656 35.675781 257.15625 36.445312 254.492188 37.984375 C 251.824219 39.527344 249.75 41.738281 248.265625 44.621094 C 246.78125 47.507812 246.042969 50.875 246.042969 54.722656 C 246.042969 58.570312 246.78125 61.953125 248.265625 64.863281 C 249.75 67.777344 251.824219 70.015625 254.492188 71.582031 C 257.15625 73.148438 260.222656 73.933594 263.683594 73.933594 C 267.148438 73.933594 270.199219 73.148438 272.835938 71.582031 M 248.84375 80.445312 C 244.335938 77.921875 240.765625 74.414062 238.125 69.9375 C 235.488281 65.457031 234.167969 60.382812 234.167969 54.722656 C 234.167969 49.117188 235.488281 44.074219 238.125 39.59375 C 240.765625 35.113281 244.335938 31.609375 248.84375 29.082031 C 253.351562 26.554688 258.296875 25.289062 263.683594 25.289062 C 269.128906 25.289062 274.085938 26.554688 278.566406 29.082031 C 283.046875 31.609375 286.59375 35.113281 289.203125 39.59375 C 291.8125 44.074219 293.121094 49.117188 293.121094 54.722656 C 293.121094 60.382812 291.8125 65.457031 289.203125 69.9375 C 286.59375 74.414062 283.03125 77.921875 278.527344 80.445312 C 274.019531 82.976562 269.070312 84.238281 263.683594 84.238281 C 258.296875 84.238281 253.351562 82.976562 248.84375 80.445312 "/></g>
+</g>
+<!-- traits de mouvement (BD), derrière la tête -->
+<g id="vitesseTraits" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"></g>
+</svg>
+      </a>
+      <p class="baseline" id="baseline">votre boîte à idées 100% humain</p>
+      <div class="ombre"></div>
+    </section>
+
+    <!-- Face 2 : le manifeste (toute la face est cliquable) -->
+    <section class="face" id="face2">
+      <a class="aplat" href="#manifeste" aria-label="Lire le manifeste Studiomerci">
+        <h2>Manifeste<br>Studiomerci</h2>
+        <span class="lire">Lire</span>
+      </a>
+      <div class="ombre"></div>
+    </section>
+
+    <!-- Face 3 : nos références -->
+    <section class="face" id="face3">
+      <button class="aplat" id="ouvrirRefs" aria-label="Voir nos références"><h2>Nos références</h2><span class="lire">Voir</span></button>
+      <div class="ombre"></div>
+    </section>
+
+    <!-- Face 4 (à gauche du logo) : qui sommes-nous -->
+    <section class="face" id="face4">
+      <a class="aplat" href="#qui-sommes-nous" aria-label="Qui sommes-nous"><h2>Qui sommes-<br>nous&nbsp;?</h2><span class="lire">Lire</span></a>
+      <div class="ombre"></div>
+    </section>
+
+    <!-- Face du dessous : contact -->
+    <section class="face" id="dessous">
+      <a class="aplat" href="#contact" aria-label="Contact"><h2>Contact</h2><span class="lire">Lire</span></a>
+      <div class="ombre"></div>
+    </section>
+
+    <!-- Face du dessus : une couleur (plus de scène 3D pour l'instant) -->
+    <section class="face" id="dessus">
+      <div class="holo" aria-hidden="true"><canvas></canvas></div>
+      <a class="aplat" href="#dans-la-boite" aria-label="Nos petits secrets !"><h2 class="sticker"><span class="script">nos petits</span><span class="blocs"><i style="--c:#f6d84a;--r:-5deg;--y:0.02em">S</i><i style="--c:#a98be0;--r:4deg;--y:-0.04em">E</i><i style="--c:#5cc6b4;--r:-3deg;--y:0.03em">C</i><i style="--c:#f08aa6;--r:5deg;--y:-0.02em">R</i><i style="--c:#f6d84a;--r:-4deg;--y:0.04em">E</i><i style="--c:#a98be0;--r:3deg;--y:-0.03em">T</i><i style="--c:#5cc6b4;--r:-2deg;--y:0.01em">S</i><i style="--c:#f08aa6;--r:8deg;--y:-.03em" class="excl">!</i></span></h2><span class="lire">Ouvrir</span></a>
+      <div class="ombre"></div>
+    </section>
+
+  </div>
+</div>
+<!-- La scène 2 en plein écran, une fois entrée dans la boîte -->
+<div class="plein" id="plein"></div>
+
+<!-- « Dans la boîte » : la face du dessus s'ouvre, on voit l'intérieur en 3D et on en sort des objets -->
+<div class="boite" id="boite" aria-label="Secrets de fabrication">
+  <p class="boite-aide" id="boiteAide">Glisser un objet pour le faire tourner · cliquer pour l’approcher</p>
+  <button class="boite-fermer" id="boiteFermer" aria-label="Refermer la boîte"></button>
+  <p class="boite-credits">Cerveau : BodyParts3D © DBCLS, CC BY 4.0 (open-anatomy-3d) · Éclairage : Poly Haven, CC0</p>
+</div>
+<!-- Le manifeste : une page de texte en colonne étroite (texte provisoire) -->
+<div class="manif" id="manif" role="dialog" aria-modal="true" aria-labelledby="manifTitre" tabindex="-1">
+  <article class="manif-texte">
+    <h1 id="manifTitre">Manifeste Studiomerci</h1>
+    <p class="chapeau">L’image est, comme le Cheval de Troie, un véhicule puissant vers l’inconscient collectif. Nous ne prenons pas notre mission à la légère. Etre créatif, c’est aussi être responsable, ne pas polluer inutilement les esprits ni la planète.</p>
+    <div class="volets">
+      <section class="volet ouvert">
+        <button class="volet-tete" type="button" aria-expanded="true" aria-controls="voletPrincipes"><span class="titre">Nos 7 principes fondateurs</span><span class="fleche" aria-hidden="true"><svg viewBox="0 0 46 26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 25L23 2l22 23"/></svg></span></button>
+        <div class="volet-corps" id="voletPrincipes"><div><div class="dedans">
+          <ul class="principes">
+            <li><b>Identifier le vrai problème à résoudre</b> <i>(rarement celui évoqué dans le brief initial)</i></li>
+            <li><b>Poser des contraintes claires et non négociables.</b> <i>(plus on a de contraintes, plus la réponse est pertinente)</i></li>
+            <li><b>Avoir une réelle capacité de remise en question</b> <i>(ce que l’on croit savoir est notre pire ennemi)</i></li>
+            <li><b>Maîtriser le signifiant/signifié</b> <i>(une culture générale en béton, beaucoup d’empathie et un oeil de Lynx)</i></li>
+            <li><b>Assumer l’originalité</b> <i>(autrement c’est de l’imitation)</i></li>
+            <li><b>Eviter les effets inutiles</b> <i>(relire les 10 commandements de Dieter Rams)</i></li>
+            <li><b>S’amuser, toujours</b> <i>(comme des enfants !)</i></li>
+            <li><b>Remercier</b> <i>(parce qu’on est très poli)</i></li>
+          </ul>
+        </div></div></div>
+      </section>
+      <section class="volet">
+        <button class="volet-tete" type="button" aria-expanded="false" aria-controls="voletIA"><span class="titre">Et l’IA dans tout ça ?</span><span class="fleche" aria-hidden="true"><svg viewBox="0 0 46 26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 25L23 2l22 23"/></svg></span></button>
+        <div class="volet-corps" id="voletIA"><div><div class="dedans ia">
+          <p>Notre position est claire : refuser l’aide de la technologie pour résoudre nos problèmes nous semble stupide. L’IA est un outil formidable, un super accélérateur de création.</p>
+          <p>En revanche trouver une véritable bonne idée, créer une expérience réellement singulière, celle qui va toucher au-delà du temps des coeurs et des consciences d’humains, comme le fait la poésie, la peinture ou la musique, reste un mystère pour la machine. <b>Etre authentiquement inspirés et créer du lien, reste la meilleure définition de notre métier.</b></p>
+          <p>Et au-delà de notre rôle, voler les réalisations des autres, polluer la planète et faire perdre leur travail aux humains pose un problème éthique de taille. Nous l’utilisons donc le plus rarement possible.</p>
+          <p>On adore nos outils et prendre le temps «humain» de créer.</p>
+        </div></div></div>
+      </section>
+    </div>
+  </article>
+</div>
+<!-- Qui sommes-nous et Contact : mêmes pages que le manifeste (texte provisoire) -->
+<div class="manif" id="qui" role="dialog" aria-modal="true" aria-labelledby="quiTitre" tabindex="-1">
+  <article class="manif-texte">
+    <h1 id="quiTitre">Qui sommes-nous&nbsp;?</h1>
+    <p class="chapeau">Studiomerci est un studio de créations graphiques et animées à Paris.</p>
+    <div class="provisoire">
+      <p>Spécialistes du digital nous intervenons sur tous les supports.</p>
+      <p>De la création de votre logo à l’accompagnement de votre transformation digitale en passant par l’habillage de vos événements, nous investissons tous les domaines où la création graphique peut s’exprimer.</p>
+      <p>Organisés en regroupement de professionnels indépendants nous nous adaptons facilement au périmètre et aux contraintes de vos projets.</p>
+      <p>Nous parlons français, anglais, japonais et chinois.</p>
+    </div>
+  </article>
+</div>
+<div class="manif" id="contact" role="dialog" aria-modal="true" aria-labelledby="contactTitre" tabindex="-1">
+  <article class="manif-texte">
+    <h1 id="contactTitre">Contact</h1>
+    <p class="chapeau">Bonjour et merci pour votre visite&nbsp;!</p>
+    <p class="intro-coord">Pour toute demande de devis ou d’information n’hésitez pas à nous contacter&nbsp;:</p>
+    <ul class="coordonnees">
+      <li>par téléphone au <a href="tel:+33663692232">06 63 69 22 32</a></li>
+      <li>par email&nbsp;: <a href="mailto:hello@studiomerci.paris">hello@studiomerci.paris</a></li>
+    </ul>
+  </article>
+</div>
+<button class="manif-carre" id="manifCarre" type="button" aria-label="Refermer la page">
+  <span class="aplat" aria-hidden="true"></span>
+  <span class="croix" aria-hidden="true"></span>
+</button>
+<iframe class="refs" id="refs" src="references/index.html" title="Nos références" tabindex="-1"></iframe>
+
+<!-- « Composition du site » : sous la page, dévoilée quand on tourne la page par son coin -->
+<section class="compo" id="compo" aria-label="Composition du site">
+  <canvas id="compoGrille" aria-hidden="true"></canvas>
+  <div class="compo-contenu">
+    <h2>Composition du site</h2>
+    <p class="ingredients"><b>Ingrédients</b> : images, textes, vidéos, sons, html/CSS/js, philosophie, sémiologie, histoire de l'art et des technologies, dessin, peinture, animation, 3D, illustration, typographie, métaphores, figures de style, IHM, identités visuelles, chartes graphiques, logos, sites internet, applications mobiles, prototypes, signes, formes, couleurs, éco-design, affordance, innovation, idées humaines, concepts, rigueur, humour, économie, expérience, réunions clients, briefs, devis, factures, comptabilité, gestion d’équipe, budget, charrettes, envolées lyriques, tests, surexcitation, traque, doutes, eurékas, contraintes, emails, vocaux. 25 ans de pratique et d'adaptation aux nouvelles technologies. Peut contenir des traces d'IA, mais seulement dans le code. Droits d'auteur 100 % respectés.</p>
+    <p class="compo-note">Ce site a été conçu grâce à l'assistance de l'IA.</p>
+    <div class="compo-detail" role="list" aria-label="Part humaine et part de l'IA par métier">
+      <div class="metier" role="listitem" aria-label="direction artistique : 100 % humains, 0 % IA"><span class="nom">direction artistique</span><span class="barre" aria-hidden="true"><i style="width:100%"></i></span><span class="val" aria-hidden="true">100%</span></div>
+      <div class="metier" role="listitem" aria-label="gestion de projet : 80 % humains, 20 % IA"><span class="nom">gestion de projet</span><span class="barre" aria-hidden="true"><i style="width:80%"></i></span><span class="val" aria-hidden="true">80%</span></div>
+      <div class="metier" role="listitem" aria-label="conception UX/UI : 97 % humains, 3 % IA"><span class="nom">conception UX/UI</span><span class="barre" aria-hidden="true"><i style="width:97%"></i></span><span class="val" aria-hidden="true">97%</span></div>
+      <div class="metier" role="listitem" aria-label="développement : 5 % humains, 95 % IA"><span class="nom">développement</span><span class="barre" aria-hidden="true"><i style="width:5%"></i></span><span class="val" aria-hidden="true">5%</span></div>
+      <div class="metier" role="listitem" aria-label="SEO : 65 % humains, 35 % IA"><span class="nom">SEO</span><span class="barre" aria-hidden="true"><i style="width:65%"></i></span><span class="val" aria-hidden="true">65%</span></div>
+      <div class="legende" aria-hidden="true"><p>légende :</p><span><b class="humain"></b>Humains</span><span><b class="ia"></b>IA</span></div>
+    </div>
+  </div>
+  <button class="compo-fermer" id="compoFermer" aria-label="Refermer la composition du site"></button>
+</section>
+<canvas class="pli" id="pli" aria-hidden="true"></canvas>
+<button class="coin" id="coin" aria-label="Tourner la page : composition du site"></button>
+<button class="coin-retour" id="coinRetour" aria-label="Rabattre la page" tabindex="-1"></button>
+<div class="chargement" id="chargement" role="progressbar" aria-label="Chargement du site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <span id="pct">0 %</span><div class="barre"><i id="barreIn"></i></div>
+</div>
+
+<script>
+/* ======================================================================
+   La boîte : on la tourne à la souris (glisser), à la molette, au clavier (flèches) ou par le menu.
+   Chaque face correspond à une rubrique du menu.
+   ====================================================================== */
+const SENSIBILITE = 0.35;   // degrés de rotation par pixel glissé
+const DUREE_TOUR = 850;     // ms pour se poser sur une face
+const MARGE_LOGO = 1.6;   // le cube est 1,6 fois plus large que le logo : toute l'animation du logo tient dedans
+const FRAPPE = 45;          // text-machine : lettres par seconde
+const FACE_VISIBLE = 0.92;  // le texte se lance quand la face est tournée à 92 %
+
+const $ = id => document.getElementById(id);
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const phase = (p, [a, b]) => clamp01((p - a) / (b - a));
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* --- text-machine : découpe le texte en lettres, puis les révèle dans le temps --- */
+function textMachine(el) {
+  const chars = [];
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      for (const ch of n.textContent) {
+        if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); continue; }
+        const s = document.createElement('span'); s.className = 'c'; s.textContent = ch;
+        frag.appendChild(s); chars.push(s);
+      }
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1) walk(n);
+  });
+  walk(el);
+  let lance = false;
+  return () => {
+    if (lance) return; lance = true;
+    if (reduit) { chars.forEach(c => c.classList.add('v')); return; }
+    let i = 0, debut = performance.now();
+    const pas = now => {
+      const n = Math.min(chars.length, Math.floor((now - debut) / 1000 * FRAPPE));
+      for (; i < n; i++) { chars[i].classList.add('v'); chars[i - 1]?.classList.remove('caret'); }
+      if (i > 0) chars[i - 1].classList.toggle('caret', i < chars.length);
+      if (i < chars.length) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  };
+}
+
+/* --- Le cube --- */
+const faces = [$('face1'), $('face2'), $('face3'), $('face4')];
+const toutes = { face1: $('face1'), face2: $('face2'), face3: $('face3'), face4: $('face4'), dessus: $('dessus'), dessous: $('dessous') };
+// orientation de la boîte [inclinaison (axe X), rotation (axe Y)] qui montre chaque face de face, à l'endroit
+const ORIENT = { face1: [0, 0], face2: [0, -90], face3: [0, -180], face4: [0, -270], dessus: [-90, 0], dessous: [90, 0] };
+// position de chaque face sur le cube
+const POSE = { face1: 'rotateY(0deg)', face2: 'rotateY(90deg)', face3: 'rotateY(180deg)', face4: 'rotateY(270deg)',
+               dessus: 'rotateX(90deg)', dessous: 'rotateX(-90deg)' };
+const lerp = (a, b, t) => a + (b - a) * t;
+let LARG = 0, HAUT = 0;   // le cube : largeur = hauteur = profondeur
+function layout() {
+  LARG = Math.min(innerWidth * 0.86, innerHeight * 0.72, 760 * MARGE_LOGO);   // laisse la place au bouton « Défiler »
+  HAUT = LARG;
+  const cube = $('cube');
+  cube.style.width = LARG + 'px'; cube.style.height = HAUT + 'px';
+  cube.style.marginLeft = -LARG / 2 + 'px'; cube.style.marginTop = -HAUT / 2 + 'px';
+  $('logo').style.width = LARG / MARGE_LOGO + 'px';
+  for (const k in toutes) toutes[k].style.transform = `${POSE[k]} translateZ(${LARG / 2}px)`;
+  document.documentElement.style.setProperty('--demi-cube', LARG / 2 + 'px');   // pour placer le picto juste sous la boîte
+}
+
+/* L'orientation de la boîte est un quaternion [x, y, z, w] : on peut la tourner dans tous les sens à la main
+   (aussi depuis le dessus et le dessous), sans blocage. Les faces, le tour et les animations s'expriment en
+   [inclinaison (axe X), rotation (axe Y)], comme la transformation CSS rotateX() rotateY(). */
+const RAD = Math.PI / 180;
+const qAxe = (ax, ay, az, deg) => { const a = deg * RAD / 2, s = Math.sin(a); return [ax * s, ay * s, az * s, Math.cos(a)]; };
+const qMul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+                        a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qNorm = q => { const n = Math.hypot(...q); return q.map(v => v / n); };
+const qEuler = (i, r) => qMul(qAxe(1, 0, 0, i), qAxe(0, 1, 0, r));          // rotateX(i) rotateY(r)
+const qDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+const qAngle = (a, b) => 2 * Math.acos(Math.min(1, Math.abs(qDot(a, b)))) / RAD;   // l'angle qui sépare deux orientations
+function qSlerp(a, b, t) {
+  let d = qDot(a, b); if (d < 0) { b = b.map(v => -v); d = -d; }               // par le plus court chemin
+  if (d > .9995) return qNorm(a.map((v, k) => v + (b[k] - v) * t));
+  const th = Math.acos(d), sa = Math.sin((1 - t) * th) / Math.sin(th), sb = Math.sin(t * th) / Math.sin(th);
+  return a.map((v, k) => v * sa + b[k] * sb);
+}
+// la matrice CSS d'une orientation
+function qMatrice(q) {
+  const [x, y, z, w] = q;
+  // matrice de rotation (colonnes), au format DOMMatrix
+  return new DOMMatrix([1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+                        2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+                        2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, 0, 0, 0, 1]);
+}
+let Q = [0, 0, 0, 1];           // orientation actuelle
+let anim = null;                // animation vers une face
+let tour = null;                // le tour complet de présentation
+let elan = null;                // la boîte lâchée continue un peu sur sa lancée
+let faceActive = 'face1';
+let auto = true;                // tant qu'on n'a pas pris la main, le tour se rejoue tout seul, avec une pause sur le logo
+let reposDepuis = 0;            // depuis quand la boîte est posée sur le logo
+const CALME = 1250;             // 1,25 s sans mouvement ni clic : le tour de la boîte reprend depuis le début
+let derniereActivite = performance.now();
+for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'])
+  addEventListener(ev, () => { derniereActivite = performance.now(); }, { passive: true });
+
+function allerA(nom, instant) {
+  const cible = qEuler(...ORIENT[nom]);
+  faceActive = nom; tour = null; elan = null;
+  if (instant || reduit) { anim = null; Q = cible; return; }
+  anim = { t0: performance.now(), de: Q, vers: cible };
+}
+// on prend la main (glisser, clavier, menu, clic sur une face) : le tour automatique s'arrête pour de bon
+const prendreLaMain = () => { auto = false; tour = null; derniereActivite = performance.now(); };
+// la face la plus tournée vers nous, et de combien de degrés elle est penchée (sa rotation dans le plan ne compte pas :
+// une face bien en face mais de travers se remet quand même dans le sens de lecture)
+function ecartFace(q) {
+  const nom = faceDevant(q), z = qMatrice(q).multiply(new DOMMatrix(POSE[nom])).m33;
+  return { nom, ecart: Math.acos(Math.max(-1, Math.min(1, z))) / RAD };
+}
+// la face qui regarde le visiteur (sans tenir compte de sa rotation dans le plan)
+function faceDevant(q) {
+  const m = qMatrice(q); let best = null, bz = -2;
+  for (const nom in POSE) {
+    const z = m.multiply(new DOMMatrix(POSE[nom])).m33;
+    if (z > bz) { bz = z; best = nom; }
+  }
+  return best;
+}
+const AIMANT = 22;   // à moins de 22° d'une face (à plat, dans le sens de lecture), la boîte se cale dessus ; plus loin, elle reste là où on l'a lâchée
+const aPlatSurLogo = () => qAngle(Q, [0, 0, 0, 1]) < .5;
+
+/* --- Le tour de présentation : un tour complet vers la droite (les quatre côtés), puis, sans s'arrêter,
+       un tour complet vers le haut (le dessous, l'arrière, le dessus), jusqu'à revenir sur le logo. --- */
+const DUREE_PRESENTATION = 7000;
+let sensTour = 1;   // 1 : vers la gauche puis vers le haut ; −1 : vers la droite puis vers le bas (pause de 3 s sur le logo entre les deux)
+function lancerTour() {
+  if (reduit || tour || !window.introFinie) return;
+  if (!aPlatSurLogo()) { allerA('face1'); return; }
+  anim = null; elan = null; Q = [0, 0, 0, 1];
+  tour = { t0: performance.now(), sens: sensTour }; sensTour = -sensTour;   // un tour sur deux, dans l'autre sens
+}
+function poseTour(now) {
+  const t = Math.min(1, (now - tour.t0) / DUREE_PRESENTATION), a = ease(t) * 720;   // 720° en tout, lent au départ et à l'arrivée
+  Q = a < 360 ? qAxe(0, 1, 0, -a * tour.sens)           // vers la gauche (ou la droite) : la face avant part de ce côté
+              : qAxe(1, 0, 0, (a - 360) * tour.sens);   // vers le haut (ou le bas)
+  if (t >= 1) { Q = [0, 0, 0, 1]; tour = null; faceActive = 'face1'; reposDepuis = now; }
+}
+
+/* --- Les arêtes : au survol, un trait noir de 2 px se déploie depuis le milieu de l'arête, et le curseur devient une main --- */
+const SOMMETS = [];
+for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) SOMMETS.push([x, y, z]);
+const ARETES = [];
+for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++)
+  if (SOMMETS[a].filter((v, k) => v !== SOMMETS[b][k]).length === 1) ARETES.push([a, b]);
+const halo = document.createElement('canvas');
+halo.className = 'halo-aretes'; halo.setAttribute('aria-hidden', 'true');
+document.body.appendChild(halo);
+let ecran = [], aretesVues = [], areteSurvol = -1, areteTenue = -1, haloForce = 0, sourisX = -1e4, sourisY = -1e4;
+function projeter() {
+  const P = 2200, cx = innerWidth / 2, cy = innerHeight / 2, h = LARG / 2;
+  const M = new DOMMatrix().translateSelf(0, 0, -h).multiply(qMatrice(Q));
+  const vers = (x, y, z) => M.transformPoint(new DOMPoint(x, y, z));
+  ecran = SOMMETS.map(([x, y, z]) => { const q = vers(x * h, y * h, z * h), k = P / (P - q.z); return [cx + q.x * k, cy + q.y * k]; });
+  // une face est vue si elle est tournée vers l'œil du visiteur (placé à 2200 px devant l'écran, au centre) ;
+  // une face vue par la tranche ne compte pas. Une arête est visible si au moins une des deux faces qui la bordent est vue.
+  const centre = vers(0, 0, 0), vue = new Set();
+  for (const [axe, signe] of [[0, -1], [0, 1], [1, -1], [1, 1], [2, -1], [2, 1]]) {
+    const d = [0, 0, 0]; d[axe] = signe * h;
+    const c = vers(...d), n = [c.x - centre.x, c.y - centre.y, c.z - centre.z], o = [-c.x, -c.y, P - c.z];
+    const cos = (n[0] * o[0] + n[1] * o[1] + n[2] * o[2]) / (Math.hypot(...n) * Math.hypot(...o));
+    if (cos < .03) continue;
+    ARETES.forEach(([a, b], k) => { if (SOMMETS[a][axe] === signe && SOMMETS[b][axe] === signe) vue.add(k); });
+  }
+  aretesVues = [...vue];
+}
+// la face que montre une arête : des deux faces qui la bordent, celle qui est le moins tournée vers nous (souvent cachée derrière)
+const NORMALES = Object.fromEntries(Object.keys(POSE).map(k => { const q = new DOMMatrix(POSE[k]).transformPoint(new DOMPoint(0, 0, 1, 0)); return [k, [Math.round(q.x), Math.round(q.y), Math.round(q.z)]]; }));
+function faceDeLArete(n) {
+  const [a, b] = ARETES[n], R = qMatrice(Q);
+  const bordent = Object.keys(NORMALES).filter(k => NORMALES[k].every((v, i) => v === 0 || (SOMMETS[a][i] === v && SOMMETS[b][i] === v)));
+  const vers = k => R.transformPoint(new DOMPoint(...NORMALES[k], 0)).z;   // 1 : face à nous ; 0 : de profil ; < 0 : cachée
+  return bordent.sort((x, y) => vers(x) - vers(y))[0];
+}
+function areteSous(x, y) {
+  let meilleure = -1, dmin = 16;   // à moins de 16 px d'une arête
+  for (const n of aretesVues) {
+    const [a, b] = ARETES[n], [x1, y1] = ecran[a], [x2, y2] = ecran[b];
+    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+    const d = Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+    if (d < dmin) { dmin = d; meilleure = n; }
+  }
+  return meilleure;
+}
+/* le son des arêtes : huit petits sons fournis par Sasha, découpés dans ses fichiers :
+   trois rebonds (medias/rebond-1 à 3) et trois sons 8 bits (medias/8bit-1, 3 et 4 ; le 8bit-2 et le 8bit-5 sont retirés).
+   Chaque arête a le sien, réparti pour que les quatre arêtes d'une même face aient toujours quatre sons différents.
+   Les navigateurs n'autorisent le son qu'après un premier clic ou une touche du visiteur. */
+let audioArete = null;
+const sonsArete = [];
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => {
+  if (!audioArete) try {
+    audioArete = new (window.AudioContext || window.webkitAudioContext)();
+    ['rebond-1', 'rebond-2', 'rebond-3', '8bit-1', null, '8bit-3', '8bit-4', null].forEach((k, i) => k && fetch(`medias/${k}.mp3`).then(r => r.arrayBuffer()).then(b => audioArete.decodeAudioData(b))
+      .then(t => { sonsArete[i] = t; }).catch(() => {}));
+  } catch (e) {}
+  audioArete?.resume?.();
+}, { passive: true });
+const SON_DE_L_ARETE = [3, 2, 3, 5, 0, 1, 5, 3, 2, 6, 1, 0];   // le son à deux notes (8bit-2) est retiré à la demande de Sasha ;
+// l'accord (8bit-5) aussi : à sa place, le son du haut de la face jaune (8bit-1)
+   // quel son pour chacune des 12 arêtes
+function bipArete(n = 0) {
+  const ctx = audioArete, son = sonsArete[SON_DE_L_ARETE[n] ?? 0];
+  if (window.sonCoupe || !ctx || ctx.state !== 'running' || !son) return;
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = son;
+  g.gain.value = .6;                                   // discret
+  src.connect(g); g.connect(ctx.destination); src.start();
+}
+function dessinerHalo() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (halo.width !== Math.round(innerWidth * dpr)) { halo.width = Math.round(innerWidth * dpr); halo.height = Math.round(innerHeight * dpr); }
+  const ctx = halo.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, halo.width, halo.height);
+  const n = areteTenue >= 0 ? areteTenue : areteSurvol;
+  if (n >= 0 && n !== haloDernier) { if (areteTenue < 0) bipArete(n); haloDernier = n; haloForce = 0; }   // une autre arête : le trait repart de son centre (avec son petit bruit)
+  haloForce += ((n >= 0 ? 1 : 0) - haloForce) * .16;
+  if (haloForce < .01) { haloDernier = -1; return; }
+  if (haloDernier < 0) return;
+  // un trait noir de 2 px qui se déploie depuis le milieu de l'arête (et s'y résorbe quand on la quitte)
+  const [a, b] = ARETES[haloDernier], [x1, y1] = ecran[a], [x2, y2] = ecran[b];
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, k = haloForce;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'butt';
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(mx + (x1 - mx) * k, my + (y1 - my) * k); ctx.lineTo(mx + (x2 - mx) * k, my + (y2 - my) * k); ctx.stroke();
+}
+let haloDernier = -1;
+// au survol de la face 1, la boîte pivote un peu vers la droite puis vers la gauche et revient : une invitation à la faire tourner
+let frisson = null, frissonDernier = 0;
+const FRISSON = { duree: 1100, angle: 11 };   // ms ; degrés de chaque côté
+$('face1').addEventListener('pointerenter', () => {
+  const h = document.documentElement, now = performance.now();
+  if (reduit || !window.introFinie || frisson || now - frissonDernier < 1500 || tour || anim || elan || prise || !aPlatSurLogo() ||
+      h.classList.contains('refs-ouvert') || h.classList.contains('manif-ouvert') || h.classList.contains('compo-ouverte') ||
+      h.classList.contains('boite-ouverte') || document.body.classList.contains('menu-open')) return;
+  frissonDernier = now; frisson = { t0: now };
+});
+
+// les éclats du papier holographique : des triangles et des quadrilatères pointus, posés au hasard une fois pour toutes
+const ECLATS = (() => {
+  let g = 7; const rnd = () => (g = (g * 16807) % 2147483647) / 2147483647;   // hasard fixe : le motif est toujours le même
+  return Array.from({ length: 300 }, () => {
+    const cx = rnd(), cy = rnd(), taille = .025 + Math.pow(rnd(), 2) * .07, a0 = rnd() * Math.PI * 2, n = rnd() < .65 ? 3 : 4;
+    const pts = Array.from({ length: n }, (_, i) => {
+      const a = a0 + i / n * Math.PI * 2 + (rnd() - .5) * 1.2, r = taille * (.35 + rnd() * .9);
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * (.6 + rnd() * .8)];
+    });
+    return { pts, teinte: rnd() * 360, phase: rnd() * Math.PI * 2, gain: 3 + rnd() * 5, fx: rnd() * 2 - 1, fy: rnd() * 2 - 1 };
+  });
+})();
+let eclatsPrec = '';
+function dessinerEclats(tx, ty) {
+  const toile = $('dessus').querySelector('.holo canvas'), cote = Math.round(Math.min(900, LARG * Math.min(2, devicePixelRatio || 1)));
+  const cle = cote + ':' + tx.toFixed(3) + ':' + ty.toFixed(3);
+  if (cle === eclatsPrec) return; eclatsPrec = cle;
+  if (toile.width !== cote) { toile.width = toile.height = cote; }
+  const c = toile.getContext('2d');
+  c.clearRect(0, 0, cote, cote);
+  for (const e of ECLATS) {
+    // chaque éclat a sa couleur, qui tourne avec l'inclinaison ; il s'allume fort à certains angles, et reste discret ailleurs
+    const teinte = (e.teinte + (tx * e.fx + ty * e.fy) * 260 + tx * 180) % 360;
+    const eclat = Math.pow(.5 + .5 * Math.sin(e.phase + tx * e.gain + ty * e.gain * .7), 5);
+    c.fillStyle = `hsla(${(teinte + 360) % 360}, ${45 + eclat * 50}%, ${74 - eclat * 14}%, ${.1 + eclat * .6})`;
+    c.beginPath(); e.pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * cote, y * cote)); c.closePath(); c.fill();
+  }
+}
+const holoSouris = { x: 0, y: 0 };   // la souris sur la face orange, de −0,5 à 0,5
+$('dessus').addEventListener('pointermove', e => {
+  const r = $('dessus').getBoundingClientRect();
+  holoSouris.x = (e.clientX - r.left) / r.width - .5; holoSouris.y = (e.clientY - r.top) / r.height - .5;
+});
+$('dessus').addEventListener('pointerleave', () => { holoSouris.x = holoSouris.y = 0; });
+function render(now) {
+  if (tour) poseTour(now);
+  else if (anim) {
+    const t = Math.min(1, (now - anim.t0) / DUREE_TOUR);
+    Q = qSlerp(anim.de, anim.vers, ease(t));
+    if (t >= 1) { Q = anim.vers; anim = null; if (faceActive === 'face1') reposDepuis = now; }
+  } else if (elan) {
+    // lâchée avec de l'élan : elle ralentit, puis se cale sur une face si elle s'en approche, sinon elle reste là
+    elan.x *= .93; elan.y *= .93;
+    Q = qNorm(qMul(qMul(qAxe(0, 1, 0, elan.x), qAxe(1, 0, 0, -elan.y)), Q));
+    if (Math.hypot(elan.x, elan.y) < .08) { elan = null; caler(); }
+  }
+  // tour automatique : quand personne n'a bougé ni cliqué depuis 2,5 s, la boîte revient sur le logo, s'y pose 2,5 s
+  // puis refait son tour depuis le début (même si on avait pris la main avant)
+  const h = document.documentElement;
+  // la souris posée sur la face qu'on regarde (sans bouger) : on reste dessus, la boîte ne repart pas toute seule
+  const fa = toutes[faceActive]?.getBoundingClientRect();
+  const surLaFace = fa && sourisX >= fa.left && sourisX <= fa.right && sourisY >= fa.top && sourisY <= fa.bottom && faceActive !== 'face1';
+  const calme = now - derniereActivite > CALME && !surLaFace;
+  if (window.introFinie && !tour && !anim && !elan && !prise && (auto || calme) && !h.classList.contains('refs-ouvert') && !h.classList.contains('compo-ouverte') && !h.classList.contains('manif-ouvert') &&
+      !h.classList.contains('boite-ouverte') && !document.body.classList.contains('menu-open')) {
+    if (calme) auto = true;
+    if (faceActive !== 'face1' || !aPlatSurLogo()) { if (calme) allerA('face1'); }
+    else {
+      if (!reposDepuis) reposDepuis = now;
+      if (calme && now - reposDepuis > CALME) lancerTour();
+    }
+  } else if (!tour) reposDepuis = 0;
+
+  let Qv = Q;   // l'orientation affichée (le petit balancement ne touche pas à l'orientation réelle)
+  if (frisson) {
+    const t = Math.min(1, (performance.now() - frisson.t0) / FRISSON.duree);
+    if (t >= 1 || tour || anim || elan || prise) frisson = null;
+    else Qv = qMul(qAxe(0, 1, 0, FRISSON.angle * Math.sin(2 * Math.PI * ease(t))), Q);
+  }
+  const R = qMatrice(Qv);
+  $('cube').style.transform = `translateZ(${-LARG / 2}px) ${R.toString()}`;
+
+  // ombre douce sur les faces qui ne sont pas de face, pour le relief
+  for (const k in toutes) {
+    const z = R.multiply(new DOMMatrix(POSE[k])).m33;   // 1 = face à nous, 0 = de profil
+    toutes[k].querySelector('.ombre').style.opacity = Math.max(0, Math.min(0.6, (1 - z) * 0.4));
+  }
+  // papier holographique de la face du dessus : les éclats changent de couleur avec l'inclinaison de la face et la souris
+  {
+    const M = R.multiply(new DOMMatrix(POSE.dessus));
+    const tx = M.m31 * .9 + holoSouris.x * .6, ty = M.m32 * .9 + holoSouris.y * .6;
+    const hs = $('dessus').querySelector('.holo').style;
+    hs.setProperty('--gx', (50 - tx * 100).toFixed(1) + '%'); hs.setProperty('--gy', (50 - ty * 100).toFixed(1) + '%');
+    if (M.m33 > 0.02) dessinerEclats(tx, ty);   // seulement quand la face est visible
+  }
+  // le logo déborde pendant son salut : la face 1 reste transparente tant que la boîte n'a pas bougé
+  $('face1').style.background = aPlatSurLogo() && !window.faisceauEnCours && !frisson ? 'transparent' : '#fff';   // blanche quand le faisceau passe derrière
+
+  // les arêtes attrapables
+  projeter();
+  const libre = window.introFinie && !h.classList.contains('refs-ouvert') && !h.classList.contains('boite-ouverte') && !h.classList.contains('compo-ouverte') && !h.classList.contains('manif-ouvert') && !document.body.classList.contains('menu-open');
+  areteSurvol = libre && !prise && matchMedia('(hover: hover)').matches ? areteSous(sourisX, sourisY) : -1;
+  $('scene').classList.toggle('sur-arete', areteSurvol >= 0);
+  dessinerHalo();
+
+  $('burger').classList.toggle('on', !!window.introFinie);
+  $('scene').classList.toggle('tournable', !!window.introFinie);
+  requestAnimationFrame(render);
+}
+addEventListener('resize', layout);
+layout();
+requestAnimationFrame(render);
+
+/* --- Tourner la boîte à la main (souris ou doigt) --- */
+let prise = null;
+// la boîte posée : elle se cale sur la face la plus proche si elle en est tout près, sinon elle reste entre deux faces
+function caler() {
+  const { nom, ecart } = ecartFace(Q);
+  if (ecart < AIMANT) allerA(nom); else faceActive = faceDevant(Q);
+}
+{
+  let aTourne = false, vI = 0, vR = 0, tPrec = 0;
+  addEventListener('pointermove', e => { sourisX = e.clientX; sourisY = e.clientY; }, { passive: true });
+  $('scene').addEventListener('pointerleave', () => { sourisX = sourisY = -1e4; });
+  $('scene').addEventListener('pointerdown', e => {
+    if (!window.introFinie || e.button > 0) return;
+    anim = null; tour = null; elan = null;
+    areteTenue = areteSous(e.clientX, e.clientY);   // l'arête attrapée reste allumée pendant qu'on tourne
+    prise = { x0: e.clientX, y0: e.clientY, px: e.clientX, py: e.clientY };
+    aTourne = false; vI = vR = 0; tPrec = e.timeStamp;
+  });
+  addEventListener('pointermove', e => {
+    if (!prise) return;
+    if (!aTourne && Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > 6) { aTourne = true; prendreLaMain(); $('scene').classList.add('tourne'); }
+    if (!aTourne) return;
+    const dt = Math.max(1, e.timeStamp - tPrec); tPrec = e.timeStamp;
+    vR = vR * .6 + (e.clientX - prise.px) * SENSIBILITE / dt * 16 * .4;     // vitesse, en degrés par image
+    vI = vI * .6 + (e.clientY - prise.py) * SENSIBILITE / dt * 16 * .4;
+    // la boîte tourne autour des axes de l'écran : glisser à droite la fait tourner vers la droite, vers le haut la bascule vers l'arrière,
+    // quelle que soit la face qu'on regarde (y compris le dessus et le dessous)
+    const ax = (e.clientX - prise.px) * SENSIBILITE, ay = (e.clientY - prise.py) * SENSIBILITE;
+    Q = qNorm(qMul(qMul(qAxe(0, 1, 0, ax), qAxe(1, 0, 0, -ay)), Q));
+    prise.px = e.clientX; prise.py = e.clientY;
+  });
+  addEventListener('pointerup', e => {
+    if (!prise) return;
+    if (aTourne) {
+      // lâchée en mouvement : elle continue sur sa lancée ; lâchée à l'arrêt : elle se cale si une face est proche, sinon elle reste entre deux faces
+      if (e.timeStamp - tPrec < 100 && Math.hypot(vR, vI) > .4 && !reduit) elan = { x: vR, y: vI };
+      else caler();
+      setTimeout(() => $('scene').classList.remove('tourne'), 0);
+    }
+    prise = null; areteTenue = -1;
+  });
+  // un glissé ne déclenche pas le lien de la face
+  $('scene').addEventListener('click', e => {
+    if (aTourne) { e.preventDefault(); e.stopPropagation(); aTourne = false; return; }
+    prendreLaMain();
+    // un clic sur une arête : la boîte se tourne vers la face qui est de l'autre côté
+    const n = areteSous(e.clientX, e.clientY);
+    if (n >= 0) { e.preventDefault(); e.stopPropagation(); allerA(faceDeLArete(n)); return; }
+    // la boîte est de biais (entre deux faces) : un clic sur une face la fait venir en face, à plat ; un second clic l'ouvre
+    const face = e.target.closest('.face');
+    if (!face || !ORIENT[face.id]) return;
+    const posee = !anim && !tour && !elan && qAngle(Q, qEuler(...ORIENT[face.id])) < 1;
+    if (!posee) { e.preventDefault(); e.stopPropagation(); allerA(face.id); }
+  }, true);
+  $('scene').addEventListener('dragstart', e => e.preventDefault());
+  $('scene').style.touchAction = 'none';
+
+  // à la molette (ou au pavé tactile) : on fait tourner la boîte en 3D, comme à la main.
+  // Vertical : elle tourne sur elle-même (les quatre côtés) ; horizontal : elle bascule (le dessus, le dessous).
+  // Quand on arrête, elle se cale sur une face proche, sinon elle reste où elle est.
+  let finMolette = 0;
+  addEventListener('wheel', e => {
+    const h = document.documentElement;
+    if (!window.introFinie || h.classList.contains('refs-ouvert') || h.classList.contains('boite-ouverte') || h.classList.contains('compo-ouverte') || h.classList.contains('manif-ouvert') || document.body.classList.contains('menu-open')) return;
+    prendreLaMain(); anim = null; elan = null;
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;   // lignes ou pages → pixels
+    const ay = Math.max(-40, Math.min(40, -e.deltaY * k * .18)), ax = Math.max(-40, Math.min(40, -e.deltaX * k * .18));
+    Q = qNorm(qMul(qMul(qAxe(0, 1, 0, ay), qAxe(1, 0, 0, -ax)), Q));
+    clearTimeout(finMolette);
+    finMolette = setTimeout(() => { if (!prise && !anim) caler(); }, 220);
+  }, { passive: true });
+  // au clavier : les flèches
+  const TOUR = ['face1', 'face2', 'face3', 'face4'];
+  addEventListener('keydown', e => {
+    if (!window.introFinie || document.documentElement.classList.contains('refs-ouvert') || document.documentElement.classList.contains('compo-ouverte') || document.documentElement.classList.contains('manif-ouvert')) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    prendreLaMain();
+    const i = TOUR.indexOf(faceActive);
+    if (e.key === 'ArrowUp') allerA(faceActive === 'dessous' ? 'face1' : 'dessus');
+    else if (e.key === 'ArrowDown') allerA(faceActive === 'dessus' ? 'face1' : 'dessous');
+    else allerA(TOUR[((i < 0 ? 0 : i) + (e.key === 'ArrowRight' ? 1 : -1) + 4) % 4]);
+  });
+}
+
+/* --- Le menu : chaque rubrique tourne la boîte vers sa face --- */
+// ce qu'il reste à faire quand la page ouverte a fini de se refermer (une rubrique choisie dans le menu)
+let apresPage = null;
+window.finDePage = () => { if (!apresPage) return; const suite = apresPage; apresPage = null; suite(); };
+function allerVersRubrique(face) {
+  derniereActivite = performance.now();   // le tour automatique attend que la rubrique soit ouverte
+  allerA(face);
+  // « Nos références » : une fois la boîte tournée vers la face bleue (et le menu refermé), la grille des références s'ouvre
+  // « Manifeste » : pareil, une fois la boîte tournée vers la face rouge, comme si on avait cliqué sur « Lire »
+  const ouvrir = face === 'face3' ? ouvrirRefs : ['face2', 'face4', 'dessous'].includes(face) ? () => window.ouvrirPage?.(face) : null;
+  if (!ouvrir) return;
+  const t0 = performance.now();
+  const attendre = () => (anim || performance.now() - t0 < 450) ? requestAnimationFrame(attendre) : ouvrir();
+  requestAnimationFrame(attendre);
+}
+document.querySelectorAll('.menu a[data-face]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  prendreLaMain();
+  const h = document.documentElement, face = a.dataset.face;
+  // la page ouverte, et la face d'où elle sort
+  const page = h.classList.contains('refs-ouvert') ? 'face3' : h.classList.contains('manif-ouvert') ? window.pageOuverte?.()
+             : h.classList.contains('boite-ouverte') ? 'dessus' : h.classList.contains('compo-ouverte') ? 'compo' : null;
+  // on choisit la page où l'on est déjà : le menu se ferme, rien d'autre ne bouge
+  if (!page || page === face) { fermerMenu(); if (!page) allerVersRubrique(face); return; }
+  // une autre rubrique : la page se referme d'abord comme avec sa croix (retour sur le cube), puis la boîte tourne vers la rubrique
+  apresPage = () => allerVersRubrique(face);
+  if (page === 'face3') { fermerMenu(); $('refs').contentWindow.postMessage({ references: 'refermer' }, '*'); return; }
+  // le menu et la page sortent ensemble de l'historique
+  document.body.classList.remove('menu-open'); $('burger').setAttribute('aria-expanded', false);
+  if (history.state?.studiomerci === 'menu') { ignorerRetour++; history.go(-2); }
+  if (h.classList.contains('manif-ouvert')) window.fermerPage?.(true);
+  else if (page === 'dessus') window.Boite?.fermer();
+  else window.fermerComposition?.(true);
+}));
+
+
+
+/* --- Nos références : un clic sur la face 3 ouvre la grille des références --- */
+let refsPrete = false, refsDemande = false;
+function ouvrirRefs() {
+  if (!refsPrete) { refsDemande = true; return; }
+  refsDemande = false;
+  allerA('face3', true);   // la face 3 se remet bien de face
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.add('refs-ouvert');
+    history.pushState({ studiomerci: 'references' }, '');   // « précédent » dans le navigateur refermera la grille
+    $('refs').contentWindow.postMessage({ references: 'ouvrir', cote: LARG }, '*');
+    $('refs').focus();
+  }));
+}
+$('ouvrirRefs').addEventListener('click', ouvrirRefs);
+$('refs').addEventListener('load', () => { refsPrete = true; if (refsDemande) ouvrirRefs(); });
+addEventListener('message', e => {
+  if (e.source !== $('refs').contentWindow || !e.data) return;
+  if (e.data.references === 'prete') { refsPrete = true; if (refsDemande) ouvrirRefs(); }
+  if (e.data.references === 'fermee') {
+    document.documentElement.classList.remove('refs-ouvert'); $('ouvrirRefs').focus({ preventScroll: true });
+    // refermée à la croix (ou depuis le menu) : on retire son étape de l'historique (et celle d'une référence restée ouverte)
+    const pas = { references: 1, detail: 2 }[history.state?.studiomerci];
+    if (pas) { ignorerRetour++; history.go(-pas); }
+    if (apresPage) allerA('face3', true);
+    window.finDePage();
+  }
+  if (e.data.references === 'detail-ouvert') history.pushState({ studiomerci: 'detail' }, '');
+  if (e.data.references === 'detail-ferme' && history.state?.studiomerci === 'detail') { ignorerRetour++; history.back(); }
+});
+/* ---------- « précédent » dans le navigateur ----------
+   Tout ce qui se ferme par une croix (le menu, la grille des références, une référence ouverte, la boîte ouverte)
+   ajoute une étape à l'historique. « Précédent » ferme ce qui est ouvert, comme la croix, au lieu de quitter le site ;
+   et quand on ferme à la croix, on retire l'étape pour que « précédent » ne fasse pas un pas dans le vide. */
+let ignorerRetour = 0;
+const etape = nom => history.pushState({ studiomerci: nom }, '');
+const quitterEtape = nom => { if (history.state?.studiomerci === nom) { ignorerRetour++; history.back(); } };
+addEventListener('popstate', () => {
+  if (ignorerRetour) { ignorerRetour--; return; }
+  const h = document.documentElement;
+  if (document.body.classList.contains('menu-open')) return fermerMenu(true);
+  if (h.classList.contains('refs-ouvert')) {   // une référence ouverte reprend sa taille ; sinon la grille se referme sur la face bleue
+    $('refs').contentWindow.postMessage({ references: history.state?.studiomerci === 'references' ? 'retour-detail' : 'refermer' }, '*');
+    return;
+  }
+  if (h.classList.contains('boite-ouverte')) window.Boite?.fermer();
+  if (h.classList.contains('compo-ouverte')) window.fermerComposition?.(true);
+  if (h.classList.contains('manif-ouvert')) window.fermerPage?.(true);
+});
+
+
+/* --- Les pages de texte : Manifeste (face rouge), Qui sommes-nous (face jaune), Contact (face verte).
+       « Lire » : un carré de la couleur de la face prend sa place exacte, puis rétrécit et file se coller dans le coin en bas à droite
+       (même taille et même mouvement que le carré bleu des références) ; son texte devient une croix.
+       Un clic sur la croix fait le chemin inverse et rend la face telle qu'elle était. --- */
+{
+  const carre = $('manifCarre'), h = document.documentElement;
+  const PAGES = { face2: { page: $('manif'), etape: 'manifeste', fond: '#d4241c', encre: '#fff' },
+                  face4: { page: $('qui'), etape: 'qui-sommes-nous', fond: '#ffd400', encre: '#000' },
+                  dessous: { page: $('contact'), etape: 'contact', fond: '#3fae2a', encre: '#fff' } };
+  const CASES_EN_LARGEUR = 3.5, PETIT = 0.4;   // comme dans les références : une case = 1/3,5 de la largeur, le carré en fait 40 %
+  let ouverte = null, enCours = false;          // la face dont la page est ouverte
+
+  // les volets du manifeste : un clic ouvre ou ferme ; à chaque ouverture de la page, les 7 principes sont ouverts et l'IA fermée
+  const volets = [...$('manif').querySelectorAll('.volet')];
+  const ouvrirVolet = (v, oui) => { v.classList.toggle('ouvert', oui); v.querySelector('.volet-tete').setAttribute('aria-expanded', oui); };
+  volets.forEach(v => v.querySelector('.volet-tete').addEventListener('click', () => ouvrirVolet(v, !v.classList.contains('ouvert'))));
+  const voletsParDefaut = () => volets.forEach((v, i) => ouvrirVolet(v, i === 0));
+  const finTransition = fn => {
+    let fait = false;
+    const ok = () => { if (fait) return; fait = true; carre.removeEventListener('transitionend', surFin); fn(); };
+    const surFin = e => { if (e.target === carre && e.propertyName === 'transform') ok(); };
+    carre.addEventListener('transitionend', surFin);
+    setTimeout(ok, reduit ? 0 : 800);
+  };
+  const versLeCoin = (r, c) => {
+    const s = innerWidth / CASES_EN_LARGEUR * PETIT;
+    return `translate(${innerWidth - s / 2 - (r.left + c / 2)}px, ${innerHeight - s / 2 - (r.top + c / 2)}px) scale(${s / c})`;
+  };
+  function ouvrirPage(face) {
+    const P = PAGES[face];
+    if (!P || ouverte || enCours || !window.introFinie) return;
+    prendreLaMain();
+    allerA(face, true);
+    requestAnimationFrame(() => {
+      const f = $(face), r = f.getBoundingClientRect(), c = r.width;
+      carre.querySelector('.aplat').innerHTML = f.querySelector('.aplat').innerHTML;   // le titre et le bouton de la face
+      carre.style.setProperty('--fond', P.fond); carre.style.setProperty('--encre', P.encre);
+      Object.assign(carre.style, { left: r.left + 'px', top: r.top + 'px', width: c + 'px', height: c + 'px', transform: 'none' });
+      carre.classList.add('on', 'net'); carre.classList.remove('loin');
+      f.classList.add('cachee'); P.page.classList.add('active');
+      h.classList.add('manif-ouvert'); ouverte = face; enCours = true;
+      etape(P.etape);
+      P.page.scrollTop = 0; if (face === 'face2') voletsParDefaut();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        carre.classList.remove('net');
+        carre.style.transform = versLeCoin(r, c);
+        carre.classList.add('loin');
+        finTransition(() => { enCours = false; P.page.focus({ preventScroll: true }); });
+      }));
+    });
+  }
+  // parRetour : fermée par « précédent » (ou depuis le menu) ; sec : sans animation
+  window.fermerPage = (parRetour, sec) => {
+    if (!ouverte) return;
+    const face = ouverte, P = PAGES[face];
+    if (!parRetour) quitterEtape(P.etape);
+    const fin = () => {
+      carre.classList.remove('on', 'loin'); h.classList.remove('manif-ouvert', 'manif-ferme');
+      $(face).classList.remove('cachee'); P.page.classList.remove('active');
+      ouverte = null; enCours = false; window.finDePage?.();
+    };
+    if (sec || reduit) { fin(); return; }
+    enCours = true;
+    h.classList.add('manif-ferme');
+    carre.classList.remove('loin'); carre.style.transform = 'none';
+    finTransition(() => { fin(); $(face).querySelector('.aplat').focus({ preventScroll: true }); });
+  };
+  window.ouvrirPage = ouvrirPage;
+  window.pageOuverte = () => ouverte;
+  for (const face in PAGES) $(face).querySelector('.aplat').addEventListener('click', e => { e.preventDefault(); ouvrirPage(face); });
+  carre.addEventListener('click', () => { if (!enCours) window.fermerPage(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && ouverte && !enCours) window.fermerPage(); });
+  addEventListener('resize', () => {   // le carré reste dans son coin si la fenêtre change de taille
+    if (!ouverte || !carre.classList.contains('loin')) return;
+    const f = $(ouverte); f.classList.remove('cachee');
+    const r = f.getBoundingClientRect(), c = r.width; f.classList.add('cachee');
+    Object.assign(carre.style, { left: r.left + 'px', top: r.top + 'px', width: c + 'px', height: c + 'px' });
+    carre.classList.add('net');
+    carre.style.transform = versLeCoin(r, c);
+    requestAnimationFrame(() => carre.classList.remove('net'));
+  });
+}
+
+
+/* --- Au survol du logo : un arc-en-ciel courbe et diffus traverse l'arrière-plan, de bas à droite vers le haut à gauche,
+       et passe derrière la boîte ; on n'en voit qu'un morceau qui file le long de l'arc puis s'éteint, comme une étoile filante.
+       L'arc entier est peint une fois (violet dedans, rouge dehors, bords fondus), puis un masque en éventail le dévoile en mouvement. --- */
+{
+  const toile = $('faisceaux'), ctx = toile.getContext('2d');
+  const COULEURS = ['#8a3cff', '#3d5bff', '#1fb5ff', '#2fd34a', '#ffe600', '#ff9a00', '#ff3b2a'];   // de l'intérieur vers l'extérieur
+  const DUREE = 1100, TRAINE = .24;   // ms ; longueur du morceau visible, en radians
+  let dernier = 0, raf = 0;
+  const peindreArc = (W, H) => {
+    const D = Math.hypot(W, H), R = D * 1.5, d = Math.sqrt(R * R - D * D / 4);
+    // le centre du cercle est en bas à gauche, sur la médiatrice de la diagonale : l'arc bombe vers le haut à droite
+    const cx = W / 2 - H / D * d, cy = H / 2 + W / D * d, T = Math.max(140, Math.min(W, H) * .26);   // bande large (v97 : deux fois plus large)
+    const arc = document.createElement('canvas'); arc.width = W; arc.height = H;
+    const a = arc.getContext('2d'), g = a.createRadialGradient(cx, cy, R - T / 2, cx, cy, R + T / 2);
+    const rgba = (hex, al) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${al})`;
+    g.addColorStop(0, rgba(COULEURS[0], 0));
+    COULEURS.forEach((c, i) => g.addColorStop(.12 + i / (COULEURS.length - 1) * .76, rgba(c, i === 0 || i === COULEURS.length - 1 ? .5 : .75)));
+    g.addColorStop(1, rgba(COULEURS[COULEURS.length - 1], 0));
+    a.fillStyle = g; a.beginPath(); a.arc(cx, cy, R + T / 2, 0, Math.PI * 2); a.arc(cx, cy, R - T / 2, 0, Math.PI * 2, true); a.fill();
+    const debut = Math.atan2(H - cy, W - cx), finA = Math.atan2(-cy, -cx);   // bas à droite, puis haut à gauche
+    let delta = finA - debut; while (delta > Math.PI) delta -= 2 * Math.PI; while (delta < -Math.PI) delta += 2 * Math.PI;
+    return { arc, cx, cy, debut, delta };
+  };
+  function lancer() {
+    const W = innerWidth, H = innerHeight;
+    toile.width = W; toile.height = H;
+    const A = peindreArc(W, H), sens = Math.sign(A.delta), t0 = performance.now();
+    const miroir = Math.random() < .5;   // au hasard : part de la droite (bas droite → haut gauche) ou de la gauche (bas gauche → haut droite)
+    window.faisceauEnCours = true;
+    cancelAnimationFrame(raf);
+    const image = () => {
+      const t = Math.max(0, Math.min(1, (performance.now() - t0) / DUREE)), e = 1 - Math.pow(1 - t, 2.2);
+      // la tête part un peu avant le coin et finit un peu après l'autre ; la traîne la suit
+      const tete = A.debut + (A.delta + sens * TRAINE) * e;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+      if (miroir) ctx.setTransform(-1, 0, 0, 1, W, 0);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, t * 6) * (1 - Math.pow(t, 3));
+      ctx.drawImage(A.arc, 0, 0);
+      // masque en éventail : opaque à la tête, qui s'efface vers la traîne
+      const depart = sens > 0 ? tete - TRAINE : tete - .04, tour = 2 * Math.PI;
+      const m = ctx.createConicGradient(depart, A.cx, A.cy);
+      if (sens > 0) { m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(TRAINE / tour, 'rgba(0,0,0,1)'); m.addColorStop((TRAINE + .04) / tour, 'rgba(0,0,0,0)'); }
+      else { m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.04 / tour, 'rgba(0,0,0,1)'); m.addColorStop((.04 + TRAINE) / tour, 'rgba(0,0,0,0)'); }
+      m.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = m; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (t < 1) raf = requestAnimationFrame(image);
+      else { ctx.clearRect(0, 0, W, H); window.faisceauEnCours = false; }
+    };
+    raf = requestAnimationFrame(image);
+  }
+  $('logo').addEventListener('pointerenter', () => {
+    const h = document.documentElement, now = performance.now();
+    if (reduit || !window.introFinie || now - dernier < 1400 || tour || anim || !aPlatSurLogo() ||
+        h.classList.contains('refs-ouvert') || h.classList.contains('manif-ouvert') || h.classList.contains('compo-ouverte') ||
+        h.classList.contains('boite-ouverte') || document.body.classList.contains('menu-open')) return;
+    dernier = now;
+    lancer();
+  });
+}
+
+/* --- Dans la boîte : un clic sur la face du dessus l'ouvre --- */
+function ouvrirBoite(e) {
+  e?.preventDefault();
+  if (!window.Boite || document.documentElement.classList.contains('boite-ouverte')) return;
+  allerA('dessus', true);
+  document.documentElement.classList.add('boite-ouverte');
+  etape('boite');
+  // la mise en page de la face (titre et bouton « Ouvrir »), pour que le couvercle 3D soit dessiné pareil
+  const f = $('dessus'), c = f.offsetWidth, ap = f.querySelector('.aplat'), t = ap.querySelector('h2'), bt = ap.querySelector('.lire');
+  const mise = { titre: (t.offsetTop + t.offsetHeight / 2) / c,
+                 bouton: { texte: bt.textContent, x: bt.offsetLeft / c, y: bt.offsetTop / c, w: bt.offsetWidth / c, h: bt.offsetHeight / c } };
+  window.Boite.ouvrir({ largeur: LARG, couleur: getComputedStyle($('dessus')).backgroundColor, titre: 'Secrets de fabrication', mise,
+    fin: () => { document.documentElement.classList.remove('boite-ouverte'); quitterEtape('boite'); window.finDePage?.(); } });
+}
+$('dessus').querySelector('.aplat').addEventListener('click', ouvrirBoite);
+$('boiteFermer').addEventListener('click', () => window.Boite?.fermer());
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('boite-ouverte')) window.Boite?.fermer(); });
+
+function fermerMenu(parRetour) {
+  if (!document.body.classList.contains('menu-open')) return;
+  document.body.classList.remove('menu-open'); $('burger').setAttribute('aria-expanded', false);
+  if (!parRetour) quitterEtape('menu');
+}
+$('burger').addEventListener('click', () => {
+  if (document.body.classList.contains('menu-open')) return fermerMenu();
+  document.body.classList.add('menu-open'); $('burger').setAttribute('aria-expanded', true);
+  etape('menu');
+});
+
+/* ======================================================================
+   Chargement de l'ensemble du site : les médias sont téléchargés en suivant les octets reçus
+   ====================================================================== */
+window.debloquer = () => {   // le scroll et « Défiler » arrivent quand la tête est penchée ET le site chargé
+  if (!window.teteBaissee || !window.siteCharge || window.introFinie) return;
+  document.documentElement.classList.remove('intro');
+  window.introFinie = true;
+  dispatchEvent(new Event('scroll'));
+};
+{
+  window.MODELES = {};
+  const medias = [...[...document.querySelectorAll('[data-src]')].map(el => ({ el, dataset: { src: el.dataset.src } })),
+                  { modeles: true, dataset: { src: 'models/modeles.json' } }];   // les modèles .glb (banane, ventouse, raquette…) pour « Dans la boîte »
+  const recu = medias.map(() => 0), total = medias.map(() => 0);
+  let affiche = 0, cible = 0;
+  const maj = () => {
+    const t = total.reduce((a, b) => a + b, 0);
+    cible = t ? 100 * recu.reduce((a, b) => a + b, 0) / t : 0;
+  };
+  // tailles de secours si le serveur ne les donne pas
+  const SECOURS = { 'medias/ping-pong.gif': 5251039, 'medias/ventouse.mp4': 159574, 'models/modeles.json': 1295389 };
+  const poser = async (m, url) => {
+    if (m.el) { m.el.src = url; return; }
+    // modèles : le fichier JSON contient chaque .glb encodé en base64
+    const tout = await (await fetch(url)).json();
+    for (const [f, b64] of Object.entries(tout)) {
+      const bin = atob(b64), oct = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+      window.MODELES[f] = URL.createObjectURL(new Blob([oct], { type: 'model/gltf-binary' }));
+    }
+  };
+  const charger = async (el, i) => {
+    const url = el.dataset.src;
+    try {
+      const rep = await fetch(url);
+      total[i] = +rep.headers.get('Content-Length') || SECOURS[url] || 1;
+      const lecteur = rep.body.getReader(), morceaux = [];
+      for (;;) {
+        const { done, value } = await lecteur.read();
+        if (done) break;
+        morceaux.push(value); recu[i] += value.length; maj();
+      }
+      await poser(el, URL.createObjectURL(new Blob(morceaux, { type: rep.headers.get('Content-Type') || '' })));
+    } catch (e) { await poser(el, url).catch(() => {}); }       // en cas d'échec, chargement normal
+    recu[i] = total[i] = total[i] || 1; maj();
+  };
+  window.chargement = Promise.all([document.fonts.ready, ...medias.map(charger)]);
+  window.chargement.then(() => { cible = 100; window.siteChargeFin = true; });
+  const anim = () => {
+    affiche += (cible - affiche) * 0.12;
+    if (cible - affiche < 0.3 && window.siteChargeFin) affiche = 100;
+    $('pct').textContent = Math.floor(affiche) + ' %';
+    $('barreIn').style.width = affiche + '%';
+    $('chargement').setAttribute('aria-valuenow', Math.floor(affiche));
+    if (affiche >= 100) {
+      window.siteCharge = true; window.debloquer();
+      setTimeout(() => $('chargement').classList.add('fini'), 400);
+      return;
+    }
+    requestAnimationFrame(anim);
+  };
+  requestAnimationFrame(anim);
+}
+</script>
+<script>
+{
+  /* ===== Intro : le logo salue (essai v14 retenu : angle 22°, vitesse 50 %) =====
+     1. STUDIO apparaît en fondu  2. MERCI glisse de la gauche  3. le I salue  4. on reste sur le logo entier */
+  const ANGLE = 22, VITESSE = 50;
+  const FONDU_STUDIO = 1000;   // ms (non concerné par la vitesse)
+  const ARRIVEE = 1600, DESCENTE = 1100, TENUE = 1900, REMONTEE = 1300;   // ms à vitesse 100 %
+  const DEPART = 90;   // distance de départ à gauche de la place finale (unités du logo, le logo fait 273 de large)
+  const PX = 268.136719, PY = 126.1601565, L = 256.59375, W = 11.542969000000028;   // la hanche = l'avant du I, à mi-hauteur
+  const $ = id => document.getElementById(id);
+  // courbe douce : départ progressif, arrivée longue et lissée (comme cubic-bezier(.45, 0, .15, 1))
+  const bez = (p1x, p1y, p2x, p2y) => t => {
+    let u = t;
+    for (let i = 0; i < 8; i++) {
+      const x = 3*(1-u)*(1-u)*u*p1x + 3*(1-u)*u*u*p2x + u*u*u - t;
+      const dx = 3*(1-u)*(1-u)*p1x + 6*(1-u)*u*(p2x-p1x) + 3*u*u*(1-p2x);
+      if (Math.abs(dx) < 1e-6) break; u -= x / dx;
+    }
+    return 3*(1-u)*(1-u)*u*p1y + 3*(1-u)*u*u*p2y + u*u*u;
+  };
+  const ease = bez(.45, 0, .15, 1);
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = performance.now();
+  const K = 100 / VITESSE, D = [ARRIVEE, DESCENTE, TENUE, REMONTEE].map(x => x * K);
+  const TOTAL = FONDU_STUDIO + D.reduce((x, y) => x + y);
+
+  // renvoie [angle du buste, avancée de MERCI (0 → 1), opacité de MERCI, opacité de STUDIO]
+  function etat(ms) {
+    const a = ANGLE;
+    if (ms < FONDU_STUDIO) return [0, 0, 0, ms / FONDU_STUDIO];
+    let t = ms - FONDU_STUDIO;
+    if (t < D[0]) return [0, ease(t / D[0]), Math.min(1, 1.4 * t / D[0]), 1];
+    if ((t -= D[0]) < D[1]) return [a * ease(t / D[1]), 1, 1, 1];
+    if ((t -= D[1]) < D[2]) return [a, 1, 1, 1];
+    if ((t -= D[2]) < D[3]) return [a * (1 - ease(t / D[3])), 1, 1, 1];
+    return [0, 1, 1, 1];
+  }
+  /* ---- Traits de BD ---- */
+  const TETE = {x: 263.65, y: 54.75, r: 29.45};          // le O
+  const TRAITS = {
+    rayons: [14, 21],         // distance des traits de mouvement au-dessus de la tête
+    longueurMax: 13,          // longueur max d'un trait de mouvement (en degrés d'arc)
+    vitesseMax: ANGLE / (DESCENTE * K) * 2.1,   // vitesse (degrés/ms) à laquelle les traits sont pleins : proche du pic de la descente
+    seuil: 0.55,              // en dessous de cette part de la vitesse max, pas de traits : ils ne passent qu'au plus vite
+  };
+  const DIST = Math.hypot(TETE.x - PX, TETE.y - PY), PHI0 = Math.atan2(TETE.y - PY, TETE.x - PX);
+  const pt = (rho, deg) => { const t = PHI0 + deg * Math.PI / 180; return [PX + rho * Math.cos(t), PY + rho * Math.sin(t)]; };
+  const trait = (d1, d2, rho) => { const [x1, y1] = pt(rho, d1), [x2, y2] = pt(rho, d2);
+    return `<path d="M${x1} ${y1} A${rho} ${rho} 0 0 1 ${x2} ${y2}"/>`; };
+
+  /* ---- Dos courbé : le haut du I se plie un peu plus que sa base ---- */
+  const COURBURE = 0.35;   // part de l'angle ajoutée en courbure au sommet du buste (0 = dos droit)
+  const HB = PY - 97.386719, XC = L + W / 2;   // hauteur du buste, axe du I
+  const tourne = (x, y, deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    return [PX + (x - PX) * c - (y - PY) * s, PY + (x - PX) * s + (y - PY) * c]; };
+  // dessine le buste courbé (avant la rotation de base) et place la tête à son sommet
+  function buste(a) {
+    const beta = COURBURE * a * Math.PI / 180, N = 16, gauche = [], droite = [];
+    let x = XC, y = PY + 0.3, th = 0;
+    const bord = () => { const nx = Math.cos(th), ny = Math.sin(th);
+      gauche.push([x - nx * W / 2, y - ny * W / 2]); droite.push([x + nx * W / 2, y + ny * W / 2]); };
+    bord(); y = PY; bord();
+    for (let i = 1; i <= N; i++) {
+      const ds = HB / N; th = beta * (i - 0.5) / N;
+      x += Math.sin(th) * ds; y -= Math.cos(th) * ds; th = beta * i / N; bord();
+    }
+    const pts = [...droite, ...gauche.reverse()];
+    $('corps').setAttribute('d', 'M' + pts.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z');
+    const bd = beta * 180 / Math.PI;
+    $('tete').setAttribute('transform', `translate(${x} ${y}) rotate(${bd}) translate(${-XC} ${-97.386719})`);
+    // centre réel de la tête, pour les traits de mouvement
+    const t = beta, dx = TETE.x - XC, dy = TETE.y - 97.386719;
+    const hx = x + dx * Math.cos(t) - dy * Math.sin(t), hy = y + dx * Math.sin(t) + dy * Math.cos(t);
+    const [wx, wy] = tourne(hx, hy, a);
+    return { angle: (Math.atan2(wy - PY, wx - PX) - PHI0) * 180 / Math.PI, dist: Math.hypot(wx - PX, wy - PY) };
+  }
+
+  function traitsMouvement(a, v, tete) {
+    const f = Math.min(1, Math.max(0, (Math.abs(v) / TRAITS.vitesseMax - TRAITS.seuil) / (1 - TRAITS.seuil)));
+    const g = $('vitesseTraits');
+    if (f < 0.05 || v <= 0) { g.innerHTML = ''; return; }   // traits seulement quand la tête se penche
+    const len = TRAITS.longueurMax * f;
+    g.innerHTML = TRAITS.rayons.map((dr, i) => {
+      const rho = tete.dist + TETE.r + dr, l = len * (1 - i * 0.3), ta = tete.angle;
+      return v > 0 ? trait(ta - l, ta - 1, rho) : trait(ta + 1, ta + l, rho);
+    }).join('');
+    g.setAttribute('opacity', f);
+  }
+  function dessiner(ms) {
+    const [a, b, o, st] = etat(ms), r = a * Math.PI / 180;
+    const v = (a - etat(ms - 16)[0]) / 16;   // vitesse de la tête
+    traitsMouvement(a, v, buste(a));
+    $('studio').setAttribute('opacity', st); $('tete').setAttribute('opacity', st);
+    $('merci').setAttribute('transform', `translate(${-DEPART * (1 - b)} 0)`);
+    $('merci').setAttribute('opacity', Math.max(0, o));
+    const enMouvement = a > 0;   // le I en deux parties seulement pendant le salut
+    $('iEntier').style.display = enMouvement ? 'none' : '';
+    $('jambes').style.display = $('corps').style.display = enMouvement ? '' : 'none';
+    $('buste').setAttribute('transform', `rotate(${a} ${PX} ${PY})`);
+    // creux du dos comblé par un arc, comme une articulation
+    const x2 = PX - W * Math.cos(r), y2 = PY - W * Math.sin(r);
+    $('dos').setAttribute('d', a > 0 ? `M${PX} ${PY} L${L} ${PY + 0.3} L${L} ${PY} A${W} ${W} 0 0 1 ${x2} ${y2} Z` : '');
+  }
+  function finIntro() {
+    dessiner(TOTAL); $('vitesseTraits').innerHTML = '';
+    window.teteBaissee = true; window.debloquer();   // « Défiler » si le site est chargé
+    document.getElementById('baseline').classList.add('on');   // la base line arrive une fois le salut terminé
+  }
+  function frame(now) {
+    const ms = now - t0;
+    // site pas encore chargé à la fin du salut : le I salue de nouveau en attendant
+    if (ms >= TOTAL && !window.siteCharge) { t0 = now - (FONDU_STUDIO + D[0]); phasePrec = -1; requestAnimationFrame(frame); return; }
+    if (ms >= TOTAL) return finIntro();
+    // dès que la tête est penchée (fin de la descente), on autorise le scroll et on montre « Défiler »
+    if (!window.teteBaissee && ms >= FONDU_STUDIO + D[0] + D[1]) { window.teteBaissee = true; window.debloquer(); }
+    dessiner(ms);
+    bruitage(ms);
+    requestAnimationFrame(frame);
+  }
+  // l'intro ne se joue qu'en haut de page, et pas si le visiteur a demandé moins d'animations
+  // pour le moment, plus d'animation du logo : il s'affiche directement en entier (le code du salut reste en place)
+  const ANIMATION_LOGO = false;
+  if (reduit || !ANIMATION_LOGO) finIntro();
+  else { document.documentElement.classList.add('intro'); dessiner(0); t0 = performance.now(); requestAnimationFrame(frame); }
+
+  /* ---- Bruitage : un « oui » chuchoté, synthétisé dans la page (aucun fichier son) ----
+     Un souffle passe dans des filtres qui imitent la bouche : on glisse du son « ou » au son « i ». */
+  const SON = {
+    volume: 0.04,      // volume du bruitage (0 → 1) — même discrétion que la v12
+    duree: 0.42,       // durée du « oui » (secondes)
+    decalage: 250,     // ms après le début de la descente : le « ou » → « i » tombe quand la tête va le plus vite
+    ou: [320, 800, 2300],   // résonances de la bouche pour « ou » (Hz)
+    i:  [280, 2250, 3000],  // résonances de la bouche pour « i » (Hz)
+  };
+  let ctx = null, bruit = null, actif = false, phasePrec = -1;
+  const phaseA = ms => { let t = ms - FONDU_STUDIO; if (t < 0) return [-1];
+    for (let i = 0; i < D.length; i++) { if (t < D[i]) return [i, D[i]]; t -= D[i]; } return [9]; };
+  // les navigateurs n'autorisent le son qu'après un geste du visiteur : le « oui » ne joue que s'il a déjà cliqué ou tapé une touche
+  const activerSon = async () => {
+    try {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const c = bruit.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
+      }
+      await ctx.resume(); actif = true;
+    } catch (e) { actif = false; }
+  };
+  for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, activerSon, { once: true, passive: true });
+  function jouer() {
+    if (window.sonCoupe) return;
+    const k = VITESSE / 100;                     // suit la vitesse de l'animation
+    const d = SON.duree / Math.min(1.6, Math.max(0.7, k));
+    const t = ctx.currentTime + SON.decalage / 1000 / k;
+    const src = ctx.createBufferSource(); src.buffer = bruit;
+    const sortie = ctx.createGain();
+    sortie.gain.setValueAtTime(0.0001, t);
+    sortie.gain.exponentialRampToValueAtTime(SON.volume, t + d * 0.18);
+    sortie.gain.setValueAtTime(SON.volume, t + d * 0.55);
+    sortie.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    [1, 0.9, 0.35].forEach((niveau, n) => {        // trois résonances, la 2e fait le « ou » → « i »
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = 'bandpass'; f.Q.value = n === 0 ? 6 : 9;
+      f.frequency.setValueAtTime(SON.ou[n], t);
+      f.frequency.setValueAtTime(SON.ou[n], t + d * 0.2);
+      f.frequency.exponentialRampToValueAtTime(SON.i[n], t + d * 0.55);
+      g.gain.value = niveau * 4;
+      src.connect(f).connect(g).connect(sortie);
+    });
+    sortie.connect(ctx.destination);
+    src.start(t); src.stop(t + d + 0.05);
+  }
+  function bruitage(ms) {
+    const [ph] = phaseA(ms);
+    if (ph !== phasePrec && ph === 1 && actif && bruit) jouer();   // la tête se penche
+    phasePrec = ph;
+  }
+
+
+}
+</script>
+<script>
+/* ======================================================================
+   Le coin de page : un petit coin relevé en bas à droite (seulement quand la boîte est fermée).
+   Au survol il se soulève un peu ; au clic, la page se tourne comme une page de livre relié au bord gauche de la fenêtre
+   (le menu reste en place) et dévoile « Composition du site », sur une grille en pointillés bien droite.
+   La page est découpée le long du pli (clip-path) ; le revers, son ombre et la courbure sont peints sur une toile.
+   ====================================================================== */
+{
+  const $ = id => document.getElementById(id), h = document.documentElement;
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const REPOS = 26, SURVOL = 54;              // de combien le coin est replié au repos et au survol (px de course du coin)
+  let d = 0, cible = 0, anim = null, survol = false, ouverte = false;
+  const pli = $('pli'), ctx = pli.getContext('2d');
+  // la page est une page de livre : sa reliure est le bord gauche de la fenêtre. Le coin (en bas à droite) part vers la gauche
+  // en se soulevant un peu, puis redescend ; quand il a fait toute la course (2 × la largeur), la page est tournée, juste hors du champ.
+  // une fois tournée, la page n'est pas complètement ouverte : elle reste soulevée, et on voit une bande de son verso bleu contre le bord gauche
+  const BANDE = () => Math.round(Math.min(72, innerWidth * .12));
+  const dmax = () => 2 * (innerWidth - BANDE());
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  const coinPossible = () => window.introFinie && !h.classList.contains('boite-ouverte') && !h.classList.contains('refs-ouvert') && !h.classList.contains('manif-ouvert') &&
+                             !document.body.classList.contains('menu-open');
+
+  // découpe d'un polygone par un demi-plan (côté où f(x, y) <= 0)
+  function couper(poly, f) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+      if (fa <= 0) out.push(a);
+      if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  // contour d'un polygone dont le segment posé sur le pli est remplacé par une courbe (point de contrôle C)
+  function contour(poly, cote, C) {
+    let s = '';
+    for (let k = 0; k < poly.length; k++) {
+      const p = poly[k], q = poly[(k + 1) % poly.length];
+      s += (k ? ' L ' : 'M ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+      if (Math.abs(cote(p)) < .5 && Math.abs(cote(q)) < .5) s += ` Q ${C[0].toFixed(1)} ${C[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+    }
+    return s + ' Z';
+  }
+  function dessiner() {
+    const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (pli.width !== Math.round(W * dpr) || pli.height !== Math.round(H * dpr)) { pli.width = Math.round(W * dpr); pli.height = Math.round(H * dpr); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pli.width, pli.height);
+    if (d < .5) { h.style.removeProperty('--pli'); h.classList.remove('compo-visible'); return; }
+    h.classList.add('compo-visible');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // où est le coin de la page : il recule de u vers la gauche et monte de v (en diagonale au début, puis il redescend vers la reliure)
+    const u = Math.min(d, 2 * W), prog = u / (2 * W), c = .5 * H;
+    const v = Math.max(0, u / (1 + u / c) * (1 - prog));
+    let K = [W - u, H - v];
+    // la page tient à la reliure : son coin ne peut pas s'éloigner du bas de la reliure de plus que la largeur de la page
+    const r = Math.hypot(K[0], H - K[1]); if (r > W) K = [K[0] * W / r, H - (H - K[1]) * W / r];
+    if (d > 2 * W) K = [-W - (d - 2 * W), H];            // tout au bout, la page passe juste derrière le bord gauche
+    // le pli est la médiatrice entre la place du coin et sa nouvelle position ; n pointe vers la partie soulevée
+    const dx = W - K[0], dy = H - K[1], L = Math.hypot(dx, dy) || 1, n = [dx / L, dy / L];
+    const M = [(W + K[0]) / 2, (H + K[1]) / 2];
+    const cote = p => (p[0] - M[0]) * n[0] + (p[1] - M[1]) * n[1];
+    const rect = [[0, 0], [W, 0], [W, H], [0, H]];
+    const page = couper(rect, cote);
+    if (!page.length) { h.style.setProperty('--pli', 'polygon(0 0, 0 0, 0 0)'); }
+    // la partie soulevée, rabattue de l'autre côté du pli (un peu raccourcie : la feuille se lève, on la voit en perspective)
+    const leve = couper(rect, p => -cote(p));
+    const k = .9 - .22 * Math.sin(Math.PI * prog);
+    const verso = leve.map(p => { const s = cote(p) * (1 + k); return [p[0] - n[0] * s, p[1] - n[1] * s]; });
+    // les points où le pli coupe la page, et la courbure du pli (presque droit : une feuille ferme)
+    const surPli = page.filter(p => Math.abs(cote(p)) < .5);
+    let AB = 0; for (const p of surPli) for (const q of surPli) AB = Math.max(AB, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    const bombe = Math.min(AB * .02, 10) * (1 - prog);   // à peine courbé : la feuille reste ferme
+    const C = [M[0] + n[0] * bombe, M[1] + n[1] * bombe];
+    const cheminPage = page.length ? contour(page, cote, C) : '';
+    if (page.length) h.style.setProperty('--pli', `path('${cheminPage}')`);
+    const cheminVerso = verso.length > 2 ? new Path2D(contour(verso, cote, C)) : null;
+
+    // 1. l'ombre portée de la feuille soulevée sur la composition : une bande douce le long du pli, régulière,
+    //    qui s'élargit quand la page est levée et se resserre en fin de course pour finir en ombre de reliure, contre le bord gauche
+    const large = 6 + 8 * Math.sin(Math.PI * Math.min(1, prog)), force = .26 * (1 - .45 * prog);   // ombre très peu diffuse
+    ctx.save();
+    if (page.length) { const hors = new Path2D(); hors.rect(-10, -10, W + 20, H + 20); hors.addPath(new Path2D(cheminPage)); ctx.clip(hors, 'evenodd'); }
+    const g0 = [C[0] - n[0] * bombe * .5, C[1] - n[1] * bombe * .5];
+    const go = ctx.createLinearGradient(g0[0], g0[1], g0[0] + n[0] * large, g0[1] + n[1] * large);
+    go.addColorStop(0, `rgba(0,0,40,${force})`); go.addColorStop(.4, `rgba(0,0,40,${force * .4})`); go.addColorStop(1, 'rgba(0,0,40,0)');
+    ctx.fillStyle = go; ctx.fillRect(0, 0, W, H); ctx.restore();
+    if (!cheminVerso) return;
+    // 2. l'ombre douce que le verso porte sur la page, du côté de la page
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,40,.22)'; ctx.shadowBlur = 4; ctx.shadowOffsetX = -n[0] * 1.5; ctx.shadowOffsetY = -n[1] * 1.5;
+    ctx.fillStyle = '#1f3dff'; ctx.fill(cheminVerso); ctx.restore();
+    // 3. le verso : un aplat bleu électrique mat, à peine assombri dans le creux du pli (aucun reflet)
+    ctx.save(); ctx.clip(cheminVerso);
+    const g = ctx.createLinearGradient(C[0], C[1], C[0] - n[0] * 70, C[1] - n[1] * 70);
+    g.addColorStop(0, 'rgba(0,0,60,.22)'); g.addColorStop(1, 'rgba(0,0,60,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  function boucle(now) {
+    if (anim) {
+      const t = Math.min(1, (now - anim.t0) / anim.duree);
+      d = anim.de + (anim.vers - anim.de) * ease(t);
+      if (t >= 1) { d = anim.vers; const fin = anim.fin; anim = null; fin?.(); }
+    } else {
+      cible = ouverte ? d : coinPossible() ? (survol ? SURVOL : REPOS) : 0;
+      d += (cible - d) * .18; if (Math.abs(cible - d) < .2) d = cible;
+    }
+    $('coin').classList.toggle('on', !ouverte && !anim && coinPossible());
+    $('coinRetour').classList.toggle('on', ouverte && !anim);   // un clic sur la bande bleue rabat la page
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+  addEventListener('resize', () => { if (ouverte && !anim) d = dmax(); });
+
+  /* le bruit d'une feuille qui se soulève : un souffle de papier très léger, synthétisé (aucun fichier son).
+     Les navigateurs n'autorisent le son qu'après un premier clic ou une touche du visiteur. */
+  let son = null;
+  for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => {
+    if (!son) try { son = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    son?.resume?.();
+  }, { passive: true });
+  function froisser(duree = .35, force = 1) {
+    if (window.sonCoupe || !son || son.state !== 'running') return;
+    const sr = son.sampleRate, n = Math.floor(sr * duree), buf = son.createBuffer(1, n, sr), data = buf.getChannelData(0);
+    // un bruit irrégulier, fait de petits crépitements (le grain du papier)
+    let grain = 0;
+    for (let i = 0; i < n; i++) { if (Math.random() < .02) grain = Math.random(); grain *= .995; data[i] = (Math.random() * 2 - 1) * (.35 + grain * .65); }
+    const src = son.createBufferSource(), bande = son.createBiquadFilter(), aigu = son.createBiquadFilter(), g = son.createGain(), t0 = son.currentTime;
+    src.buffer = buf;
+    bande.type = 'bandpass'; bande.Q.value = .7; bande.frequency.setValueAtTime(2600, t0); bande.frequency.linearRampToValueAtTime(4200, t0 + duree);
+    aigu.type = 'highpass'; aigu.frequency.value = 900;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.022 * force, t0 + duree * .3); g.gain.exponentialRampToValueAtTime(.0005, t0 + duree);   // très très léger
+    src.connect(bande); bande.connect(aigu); aigu.connect(g); g.connect(son.destination); src.start(t0); src.stop(t0 + duree);
+  }
+  $('coin').addEventListener('pointerenter', () => { if (!survol && coinPossible()) froisser(.3, .8); survol = true; });
+  $('coin').addEventListener('pointerleave', () => survol = false);
+  $('coin').addEventListener('focus', () => survol = true);
+  $('coin').addEventListener('blur', () => survol = false);
+  function ouvrirComposition() {
+    if (ouverte || anim || !coinPossible()) return;
+    prendreLaMain();
+    ouverte = true; survol = false; h.classList.add('compo-ouverte');
+    etape('composition');
+    anim = { t0: performance.now(), duree: reduit ? 1 : 1500, de: d, vers: dmax(), fin: () => $('compoFermer').focus({ preventScroll: true }) };
+    froisser(1.1, 1.3);   // la page qui se tourne
+    demarrerTissu();
+  }
+  window.fermerComposition = parRetour => {
+    if (!ouverte || anim) return;
+    if (!parRetour) quitterEtape('composition');
+    froisser(.9, 1.1);
+    anim = { t0: performance.now(), duree: reduit ? 1 : 1200, de: d, vers: REPOS,
+             fin: () => { ouverte = false; h.classList.remove('compo-ouverte'); arreterTissu(); window.finDePage?.(); } };
+  };
+  $('coin').addEventListener('click', ouvrirComposition);
+  $('compoFermer').addEventListener('click', () => window.fermerComposition());
+  $('coinRetour').addEventListener('click', () => window.fermerComposition());
+  addEventListener('keydown', e => { if (e.key === 'Escape' && ouverte) window.fermerComposition(); });
+
+  /* ---- la grille en pointillés bleu électrique, très fine et bien droite (dessinée une fois, et à chaque redimensionnement) ---- */
+  const toile = $('compoGrille'), tc = toile.getContext('2d');
+  function tisser() {
+    const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (toile.width !== Math.round(W * dpr) || toile.height !== Math.round(H * dpr)) { toile.width = Math.round(W * dpr); toile.height = Math.round(H * dpr); }
+    tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.clearRect(0, 0, W, H);
+    const PAS = 34;
+    tc.strokeStyle = '#1f3dff'; tc.lineWidth = .7; tc.setLineDash([1.2, 4]); tc.globalAlpha = .55;
+    tc.beginPath();
+    for (let y = PAS / 2; y <= H; y += PAS) { tc.moveTo(0, Math.round(y) + .5); tc.lineTo(W, Math.round(y) + .5); }
+    for (let x = PAS / 2; x <= W; x += PAS) { tc.moveTo(Math.round(x) + .5, 0); tc.lineTo(Math.round(x) + .5, H); }
+    tc.stroke(); tc.globalAlpha = 1;
+  }
+  // le graphique se remplit à l'ouverture : les barres bleu foncé progressent et les % montent avec elles
+  const metiers = [...document.querySelectorAll('.compo-detail .metier')].map(m => {
+    const i = m.querySelector('.barre i'), v = m.querySelector('.val');
+    return { i, v, cible: parseFloat(i.style.width) };
+  });
+  let rafGraph = 0;
+  function poserGraphique(k) {
+    for (const [n, m] of metiers.entries()) {
+      const t = Math.min(1, Math.max(0, (k - n * .08) / .8)), e = 1 - Math.pow(1 - t, 3), x = m.cible * e;
+      m.i.style.width = x + '%'; m.v.textContent = Math.round(x) + '%';
+    }
+  }
+  function animerGraphique() {
+    cancelAnimationFrame(rafGraph);
+    if (reduit) { poserGraphique(2); return; }
+    poserGraphique(0);
+    const t0 = performance.now() + 700, DUREE = 1700;   // on attend que la page soit bien soulevée
+    const pas = now => { const k = (now - t0) / DUREE * 1.32; poserGraphique(k); if (k < 1.32) rafGraph = requestAnimationFrame(pas); };
+    rafGraph = requestAnimationFrame(pas);
+  }
+  const demarrerTissu = () => { tisser(); animerGraphique(); };
+  const arreterTissu = () => { cancelAnimationFrame(rafGraph); poserGraphique(0); };
+  addEventListener('resize', tisser);
+  tisser();
+  window.ouvrirComposition = ouvrirComposition;
+}
+</script>
+<script type="module">
+  import { creerBoite } from './js/boite.js';
+  await window.chargement;
+  window.Boite = creerBoite(document.getElementById('boite'));
+</script>
+<script>
+/* Picto « faire tourner la boîte » (picto-v3) : une main se pose sur une petite boîte, appuie, glisse à droite puis revient,
+   et la boîte tourne avec elle. Il apparaît sous le cube à la fin de l'intro et s'en va au premier geste sur la boîte. */
+{
+  const el = document.getElementById('pictoTourner'), x = el.querySelector('canvas').getContext('2d');
+  const main = el.querySelector('.main'), appui = el.querySelector('.appui');
+  const S = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+  const F = [[4,5,6,7],[1,0,3,2],[0,4,7,3],[5,1,2,6],[0,1,5,4],[7,6,2,3]];
+  const ez = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const reduitP = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CYCLE = 2800;
+  let fini = false;
+  const geste = p => {
+    const seg = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    return { glisse: ez(seg(.2, .55)) - ez(seg(.55, .85)), appui: Math.min(seg(.12, .2), 1 - seg(.85, .93)),
+             opacite: 1 - Math.max(1 - ez(seg(0, .12)), ez(seg(.93, 1))), onde: seg(.12, .32) };
+  };
+  function dessiner(now) {
+    if (fini) return;
+    const g = reduitP ? { glisse: .5, appui: 1, opacite: 1, onde: 1 } : geste((now % CYCLE) / CYCLE);
+    const a = (25 + g.glisse * 50) * Math.PI / 180, b = -22 * Math.PI / 180;
+    const pts = S.map(([X, Y, Z]) => {
+      const x1 = X * Math.cos(a) + Z * Math.sin(a), z1 = -X * Math.sin(a) + Z * Math.cos(a);
+      const y1 = Y * Math.cos(b) - z1 * Math.sin(b), z2 = Y * Math.sin(b) + z1 * Math.cos(b);
+      const k = 6 / (6 - z2); return [120 + x1 * 55 * k, 102 + y1 * 55 * k, z2];
+    });
+    x.clearRect(0, 0, 240, 240); x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = '#000'; x.fillStyle = '#fff';
+    F.map(f => ({ f, z: f.reduce((s, i) => s + pts[i][2], 0) })).sort((u, v) => u.z - v.z).forEach(({ f }) => {
+      x.beginPath(); f.forEach((i, k) => x[k ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1])); x.closePath(); x.fill(); x.stroke();
+    });
+    main.setAttribute('transform', `translate(${-14 + g.glisse * 28} 10) translate(56 40) scale(${1.25 - g.appui * .1}) translate(-56 -40)`);
+    main.style.opacity = g.opacite;
+    appui.style.opacity = g.onde > 0 && g.onde < 1 ? 1 - g.onde : 0;
+    appui.setAttribute('r', 5 + g.onde * 9);
+    if (!reduitP) requestAnimationFrame(dessiner);
+  }
+  const montrer = () => {
+    if (fini) return;
+    if (!window.introFinie) return setTimeout(montrer, 200);
+    el.classList.add('visible'); requestAnimationFrame(dessiner);
+  };
+  montrer();
+  // au premier geste sur la boîte (on l'attrape pour la tourner), le picto s'efface pour de bon
+  document.getElementById('scene').addEventListener('pointerdown', () => {
+    if (!window.introFinie || fini) return;
+    el.classList.remove('visible'); el.style.transitionDelay = '0s';
+    setTimeout(() => { fini = true; }, 700);
+  });
+}
+</script>
+</body>
+</html>
