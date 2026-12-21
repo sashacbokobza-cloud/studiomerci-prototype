@@ -230,3 +230,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v128** : `piste2/v128/` — « NOS RÉFÉRENCES » et son filet en dorure à chaud (dégradé or), toujours en creux dans le cuir.
 - **v129** : `piste2/v129/` — dorure du titre et du filet reprise du R de Sasha (dégradé vertical or clair, recalé sur chaque ligne).
 - **v130** : `piste2/v130/` — dorure mate prise dans le grain du cuir, un peu usée (réf. « Album of Authors ») : texture `medias/or.png` sur le titre et le filet.
+- **v131** : `piste2/v131/` — la dorure de la face bleue brille selon l'orientation de la boîte, comme sous un spot placé en haut à droite du site (reflet calculé à chaque image).
