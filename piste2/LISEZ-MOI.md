@@ -198,3 +198,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v99** : `piste2/v99/` — comme la v98, au survol de la face 1 (logo) la boîte pivote un peu vers la droite puis vers la gauche et revient (1,1 s), pour donner envie de la faire tourner.
 - **v100** : `piste2/v100/` — comme la v99, le délai sans mouvement ni clic passe de 2,5 s à 1,25 s : la boîte revient plus vite sur le logo, s'y pose 1,25 s puis relance son tour.
 - **picto-v1** : `piste2/picto-v1/` — planche de 3 pictos animés « faire tourner la boîte » (cube qui pivote, main qui glisse, flèches en orbite), à intégrer plus tard au lancement du site.
+- **picto-v2** : `piste2/picto-v2/` — mix des pictos 1 et 2 : la main (index tendu, trois doigts pliés) se pose sur la boîte, appuie, glisse à droite puis revient, et la boîte tourne avec elle ; sans flèche ni trait.
