@@ -196,3 +196,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v97** : `piste2/v97/` — repart de la v95 (sans le fondu de la v96) : l'arc-en-ciel est deux fois plus large et part au hasard de la droite (bas droite → haut gauche) ou de la gauche (bas gauche → haut droite) à chaque survol du logo.
 - **v98** : `piste2/v98/` — comme la v97, la note de « Composition du site » devient « Ce site a été conçu grâce à l'assistance de l'IA. » (sans « en seulement 3 jours » ni la ligne « Gain de temps »).
 - **v99** : `piste2/v99/` — comme la v98, au survol de la face 1 (logo) la boîte pivote un peu vers la droite puis vers la gauche et revient (1,1 s), pour donner envie de la faire tourner.
+- **v100** : `piste2/v100/` — comme la v99, le délai sans mouvement ni clic passe de 2,5 s à 1,25 s : la boîte revient plus vite sur le logo, s'y pose 1,25 s puis relance son tour.
