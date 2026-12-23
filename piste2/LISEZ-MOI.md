@@ -231,3 +231,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v129** : `piste2/v129/` — dorure du titre et du filet reprise du R de Sasha (dégradé vertical or clair, recalé sur chaque ligne).
 - **v130** : `piste2/v130/` — dorure mate prise dans le grain du cuir, un peu usée (réf. « Album of Authors ») : texture `medias/or.png` sur le titre et le filet.
 - **v131** : `piste2/v131/` — la dorure de la face bleue brille selon l'orientation de la boîte, comme sous un spot placé en haut à droite du site (reflet calculé à chaque image).
+- **v132** : `piste2/v132/` — faces Manifeste et Références revenues en aplats simples (rouge / bleu, texte et bouton) ; bruitages des arêtes coupés (`SONS_ARETES = false`) ; au survol d'une face, fond de page en dégradé de sa couleur, du bas vers le blanc ; fond pailleté au survol de la face Secrets ; essai : rubriques du menu en fond, calées à droite, sur la vue cube.
