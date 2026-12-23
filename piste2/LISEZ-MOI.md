@@ -248,3 +248,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v146** : `piste2/v146/` — base line « petite boîte, grandes idées » ; fond des faces en lampe à lave (gouttes molles qui montent, se collent et se séparent, nappe au fond), toujours remuées par la souris.
 - **v147** : `piste2/v147/` — slogan agrandi de deux corps ; lampe à lave « pétillante » : quelques grosses gouttes lentes et beaucoup de petites bulles rondes qui montent plus vite et se fondent.
 - **v148** : `piste2/v148/` — lampe à lave retirée ; fond des faces en animation ASCII art (caractères de plus en plus légers en montant, vagues, ronds dans l'eau au passage de la souris).
+- **v149** : `piste2/v149/` — caractères ASCII trois fois plus petits ; des bulles en ASCII (anneau, cœur clair, reflet) montent dans la trame.
