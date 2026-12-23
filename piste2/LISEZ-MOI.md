@@ -254,3 +254,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v152** : `piste2/v152/` — plus de lettres dans le fond ASCII ; ronds sous la souris plus discrets et plus rapides.
 - **v153** : `piste2/v153/` — fond ASCII : une seule houle douce, trame plus claire en bas.
 - **v154** : `piste2/v154/` — page Manifeste composée en grille de 9 principes avec les pictos de la série v3 (maquette de Sasha), sous-titre et étiquettes en Courier Prime ; le volet IA reste en dessous.
+- **v155** : `piste2/v155/` — manifeste : la grille tient dans la hauteur de l'écran, les pictos s'adaptent à leur case, paragraphe plus petit ; pictos animés en boucle au survol (chapeau qui salue, poids sur le ressort, loupe, inversion, flèche, poisson qui marche, banane au vent, éclats sur la banane, calculette qui tourne).
