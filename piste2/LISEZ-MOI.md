@@ -250,3 +250,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v148** : `piste2/v148/` — lampe à lave retirée ; fond des faces en animation ASCII art (caractères de plus en plus légers en montant, vagues, ronds dans l'eau au passage de la souris).
 - **v149** : `piste2/v149/` — caractères ASCII trois fois plus petits ; des bulles en ASCII (anneau, cœur clair, reflet) montent dans la trame.
 - **v150** : `piste2/v150/` — les bulles ASCII deviennent des lettres de différentes typos (moitié moins nombreuses).
+- **v151** : `piste2/v151/` — titres des pages (manifeste, qui sommes-nous, contact, composition, fiches références) en Sanchez.
