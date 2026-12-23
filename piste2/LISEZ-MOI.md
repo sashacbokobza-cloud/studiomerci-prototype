@@ -241,3 +241,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v139** : `piste2/v139/` — site allégé : les modèles 3D (1,3 Mo) et la grille des références se chargent après l'intro, GIF d'eau (2 Mo) remplacé par une vidéo de 120 Ko, police inutilisée retirée, boucle d'animation allégée ; picto animé du cube plus grand en haut à gauche, picto du centre retiré.
 - **v140** : `piste2/v140/` — bouton fermer des pages (carré de couleur, références, boîte, composition) moitié plus petit sur ordinateur, deux fois plus grand sur mobile.
 - **v141** : `piste2/v141/` — picto cube grand au départ, qui rétrécit et se range dans le coin dès la première prise en main de la boîte ; coin de page bleu agrandi.
+- **v142** : `piste2/v142/` — dégradés d'arrière-plan au survol des faces traités en trame de points (pointilliste), avec des points perdus à la lisière.
