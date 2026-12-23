@@ -244,3 +244,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v142** : `piste2/v142/` — dégradés d'arrière-plan au survol des faces traités en trame de points (pointilliste), avec des points perdus à la lisière.
 - **v143** : `piste2/v143/` — la 3D des secrets se charge à la demande (survol ou clic de la face) ; drapeau, picto animé, reflets holo et coin de page en pause quand ils ne se voient pas.
 - **v144** : `piste2/v144/` — dégradés de fond animés en bulles de champagne : petits points et petites croix fins qui montent en ondulant, couleur plus lumineuse.
+- **v145** : `piste2/v145/` — le fond de bulles reste sur la face choisie (sans survol) ; la souris remue les bulles comme de l'eau.
