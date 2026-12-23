@@ -237,3 +237,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v135** : `piste2/v135/` — plus de fond coloré au survol des étiquettes (gardé au survol des faces) ; filets des étiquettes fins, texte plus gras ; page ouverte : l'étiquette ne grandit plus, son filet s'étire et encadre toute la page ; pictos des coins plus petits, « ? » en rond simple (sans paillettes) ; molette : vertical = bascule, horizontal = tour.
 - **v136** : `piste2/v136/` — typo des étiquettes calée sur la maquette de Sasha : Poppins SemiBold (graisse chargée), 1,48 vw, approche 0,345 em.
 - **v137** : `piste2/v137/` — page ouverte : les étiquettes, leurs titres et les pictos ronds (son compris) s'effacent ; seul l'encadré de couleur reste ; le carré de fermeture reprend le coin.
+- **v138** : `piste2/v138/` — retour du coin de page bleu (plus de picto « lavable en machine ») ; en haut à gauche, le picto animé de la boîte qui tourne (sans cercle) ; picto son d'origine, sans cercle.
