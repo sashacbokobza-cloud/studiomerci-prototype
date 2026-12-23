@@ -252,3 +252,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v150** : `piste2/v150/` — les bulles ASCII deviennent des lettres de différentes typos (moitié moins nombreuses).
 - **v151** : `piste2/v151/` — titres des pages (manifeste, qui sommes-nous, contact, composition, fiches références) en Sanchez.
 - **v152** : `piste2/v152/` — plus de lettres dans le fond ASCII ; ronds sous la souris plus discrets et plus rapides.
+- **v153** : `piste2/v153/` — fond ASCII : une seule houle douce, trame plus claire en bas.
