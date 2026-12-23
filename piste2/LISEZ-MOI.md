@@ -249,3 +249,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v147** : `piste2/v147/` — slogan agrandi de deux corps ; lampe à lave « pétillante » : quelques grosses gouttes lentes et beaucoup de petites bulles rondes qui montent plus vite et se fondent.
 - **v148** : `piste2/v148/` — lampe à lave retirée ; fond des faces en animation ASCII art (caractères de plus en plus légers en montant, vagues, ronds dans l'eau au passage de la souris).
 - **v149** : `piste2/v149/` — caractères ASCII trois fois plus petits ; des bulles en ASCII (anneau, cœur clair, reflet) montent dans la trame.
+- **v150** : `piste2/v150/` — les bulles ASCII deviennent des lettres de différentes typos (moitié moins nombreuses).
