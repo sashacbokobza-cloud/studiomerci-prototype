@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studiomerci — nos références (dans le prototype, piste 2 v11)</title>
+<meta name="claude:search" content="Essai d’interaction pour le site studiomerci : en cliquant sur la face bleu électrique « Nos références », la face bascule vers le spectateur sur sa charnière du bas et se pose, bleue, dans la case du dessous ; à sa place apparaît la case du Prix Médicis, et une grille plate dont chaque case se déplie de la précédente, dans laquelle on se déplace en la faisant glisser à la souris, d’une grille plate de carrés à traits fins noirs, qui se dessine autour d’elle avec les références : Prix Médicis (fleur qui tourne), IPFC (trait qui clignote), GRDF, Domaine Les Serrals et la ventouse ; au survol, un filtre de couleur.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Sanchez:ital@0;1&family=Inter:wght@700&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Réglages ---------- */
+  :root {
+    --bleu: #1f3dff;                  /* bleu électrique de la face 3 du cube */
+    --cote: min(34vh, 21vw);          /* taille de la face = taille d'une case ; le prototype l'aligne sur la taille du cube */
+    --trait: 1px;                     /* épaisseur des traits de la grille */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; font-family: Poppins, system-ui, sans-serif; overflow: hidden; }
+
+  /* la face « Nos références » : elle bascule d'un demi-tour vers nous, charnière en bas, et se pose dans la case du dessous */
+  .scene { position: fixed; inset: 0; perspective: 1100px; z-index: 2; pointer-events: none; }
+  .face { position: fixed; left: 50%; top: 50%; width: var(--cote); height: var(--cote); margin: calc(var(--cote) / -2) 0 0 calc(var(--cote) / -2);
+          transform-style: preserve-3d; pointer-events: auto; transition: transform .6s cubic-bezier(.5,0,.15,1); transform-origin: 50% 150%; }
+  .collant .face { z-index: 3; }
+  /* la lumière : un léger dégradé posé sur la grille, qui suit son inclinaison (le côté qui s'éloigne s'assombrit, l'autre s'éclaire) */
+  .lumiere { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
+  .face.efface { opacity: 0; transition: opacity .4s ease; }                 /* le petit carré disparaît en fondu */
+  .face.revient { opacity: 1; transition: opacity .5s ease; }
+  .fondu-origine .case.origine { opacity: 0; transition: opacity .4s ease; }   /* le Prix Médicis s'efface aussi, sans se replier */
+  .face.net, .face.net .porte { transition: none !important; }
+  .porte { position: absolute; inset: 0; transform-origin: 50% 100%; transform-style: preserve-3d; transform: rotateX(0deg);
+           transition: transform 1000ms cubic-bezier(.55,0,.25,1); border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
+  .porte .recto, .porte .verso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+           background: var(--bleu); color: #fff; display: grid; place-items: center; }
+  .porte .verso { transform: rotateX(180deg); }
+  .porte .recto > span:first-child { position: relative; z-index: 2; }
+  .porte .recto .pile { display: flex; flex-direction: column; align-items: center; gap: calc(var(--cote) * .06); }
+  .porte .recto .titre { font-size: calc(var(--cote) * .09); line-height: 1.02; font-weight: 500; letter-spacing: -0.035em; }   /* comme la face 3 du cube */
+  .porte .recto .lire { display: inline-flex; font-size: calc(var(--cote) * .032); line-height: normal; font-weight: 500; padding: .7em 1.6em;
+                        border: 1.5px solid #fff; border-radius: 999px; }   /* le bouton « Voir » de la face 3 */
+  .porte:focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+  .ouvert .porte { transform: rotateX(-180deg); cursor: default; }
+  .ouvert .face { pointer-events: none; }   /* la face retournée laisse passer la souris vers la grille */
+
+  /* la grille plate, construite autour de la face */
+  .vue { position: fixed; inset: 0; z-index: 1; perspective: 1600px; pointer-events: none; }
+  .grille-on .vue { pointer-events: auto; cursor: grab; }
+  .vue.glisse { cursor: grabbing; }
+  .grille { position: absolute; inset: 0; transform-style: preserve-3d; }
+  /* chaque case est repliée sur sa voisine (demi-tour autour de leur bord commun), puis se déplie */
+  .case { position: absolute; width: calc(var(--c) + var(--ex, 0px) * var(--wx, 0)); height: calc(var(--c) + var(--ey, 0px) * var(--wy, 0)); background: #fff;
+          box-shadow: inset calc(var(--trait) * -1) 0 0 #000, inset 0 calc(var(--trait) * -1) 0 #000, calc(var(--trait) * -1) 0 0 #000, 0 calc(var(--trait) * -1) 0 #000;
+          display: grid; place-items: center; color: #000; text-decoration: none;
+          backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          transform-origin: var(--o); transform: var(--plie); visibility: hidden;
+          transition: transform var(--duree) cubic-bezier(.45,0,.25,1), visibility 0s linear var(--duree); }
+  .grille-on .case { transform: none; visibility: visible; transition: transform var(--duree) cubic-bezier(.3,0,.3,1) var(--d), visibility 0s linear var(--d); }
+  .ouvert .case.origine { transform: none; visibility: visible; transition: none; }
+  /* ---------- contenu des références ---------- */
+  .case { overflow: hidden; }
+  .case img { display: block; max-width: 100%; }
+  .medicis { display: flex; flex-direction: column; align-items: center; gap: calc(var(--c) * .04); }
+  .medicis img { width: calc(var(--c) * .58); mix-blend-mode: multiply; animation: tourne 14s linear infinite; }
+  .medicis b { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500; font-size: calc(var(--c) * .115); letter-spacing: -0.01em; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
+  .ipfc { display: flex; align-items: center; gap: calc(var(--c) * .06); font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+          font-weight: 700; font-size: calc(var(--c) * .2); letter-spacing: -0.01em; }
+  .ipfc i { display: block; width: 2px; height: calc(var(--c) * .3); background: #000; animation: clignote 1s steps(1) infinite; }
+  @keyframes clignote { 50% { opacity: 0; } }
+  .logo img { display: block; height: auto; }
+  /* affiché en noir et blanc, passe en couleur au survol */
+  .logo.nb img { filter: grayscale(1); transition: filter .3s ease; }
+  a.case:hover .logo.nb img, a.case:focus-visible .logo.nb img { filter: none; }
+  /* Collision publique : les lettres de « collision » se soulèvent l'une après l'autre, très vite, de gauche à droite, en boucle */
+  .collision { width: calc(var(--c) * .61); display: flex; flex-direction: column; align-items: center; gap: calc(var(--c) * .61 / 219 * 2); }
+  .collision .haut { --u: calc(var(--c) * .61 / 219); display: flex; width: 100%; height: calc(var(--u) * 31); }
+  .collision .haut i { display: block; height: 100%; width: calc(var(--u) * var(--l)); margin-left: calc(var(--u) * var(--ecart, 0));
+            background: url(medias/collision-haut.png) no-repeat; background-size: calc(var(--u) * 219) 100%;
+            background-position: calc(var(--u) * var(--x) * -1) 0; animation: souleve 2.2s cubic-bezier(.3,0,.3,1) infinite;
+            animation-delay: calc(var(--n) * 60ms); }
+  @keyframes souleve { 0%, 14%, 100% { transform: none; } 6% { transform: translateY(-28%); } }
+  .collision img { width: 100%; display: block; }
+  .serrals img { width: calc(var(--c) * .86); }
+  .pingpong img { width: 100%; height: 100%; object-fit: cover; clip-path: inset(3.4%); transform: scale(1.073); }
+  .ventouse video { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: inset(3.4%); transform: scale(1.073); }
+
+  /* ---------- survol ---------- */
+  .filtre { position: absolute; inset: 0; opacity: 0; transition: opacity .25s ease; pointer-events: none;
+            display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--c) * .09); }
+  .filtre span { font-size: calc(var(--c) * .07); font-weight: 500; color: #000; letter-spacing: -0.01em; }
+  .f-bleu .filtre { background: rgba(38, 80, 220, .6); }                 /* filtre bleu à 60 % + « Voir le projet » en noir */
+  .f-couleur .filtre { display: none; }                                  /* logos en noir et blanc : au survol ils passent seulement en couleur */
+  .f-rouge .filtre { background: #e52a27; mix-blend-mode: multiply; }   /* filtre rouge #e52a27 en mode Produit */
+  a.case:hover .filtre, a.case:focus-visible .filtre { opacity: 1; }
+  /* Marie Darrieussecq : au survol, le GIF d'eau en fond de case, en fondu, derrière le logo */
+  .f-eau .filtre { display: none; }
+  .fond-eau { position: absolute; inset: 0; opacity: 0;   /* v139 : vidéo de 120 Ko au lieu du GIF de 2 Mo */
+              transition: opacity .35s ease; pointer-events: none; }
+  .fond-eau video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .f-eau > :not(.fond-eau):not(.filtre) { position: relative; }
+  a.case:hover .fond-eau, a.case:focus-visible .fond-eau { opacity: 1; }
+  .f-eau .logo { transition: opacity .35s ease; }
+  a.case.f-eau:hover .logo, a.case.f-eau:focus-visible .logo { opacity: 0; }   /* le nom s'efface, il ne reste que l'eau */
+  /* Domaine Les Serrals : au survol, la vidéo de la bouteille remplace le logo, en fondu */
+  .f-vin .filtre { display: none; }
+  .fond-vin { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease;
+              pointer-events: none; z-index: 1; }
+  a.case:hover .fond-vin, a.case:focus-visible .fond-vin { opacity: 1; }
+  a.case:focus-visible { outline: none; }
+  /* le liseré noir reste au-dessus des images, GIF et vidéos (sinon une image en plein cadre le cache) */
+  a.case::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+                  box-shadow: inset calc(var(--trait) * -1) 0 0 #000, inset 0 calc(var(--trait) * -1) 0 #000; }
+
+  /* « Refermer » posé dans le carré bleu (la face retournée, dans la case du dessous) : il suit la grille quand on la déplace */
+  .zone-fermer { position: absolute; left: 0; top: 100%; width: 100%; height: 100%; display: grid; place-items: center;
+                 transform: translateZ(1px); pointer-events: none; }
+  /* la croix : deux traits blancs */
+  .fermer { position: relative; width: calc(var(--cote) * .34); height: calc(var(--cote) * .34); min-width: 44px; min-height: 44px;
+            background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%;
+            opacity: 0; pointer-events: none; transition: opacity .3s, background .2s; }
+  .fermer::before, .fermer::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; margin-top: -1px;
+            background: #fff; transform: rotate(45deg); }
+  .fermer::after { transform: rotate(-45deg); }
+  .collant .fermer::before, .collant .fermer::after { height: 5px; margin-top: -2.5px; }   /* plus épais une fois rétréci */
+  .grille-on .fermer { opacity: 1; pointer-events: auto; }
+  .fermer:hover, .fermer:focus-visible { background: rgba(255,255,255,.15); outline: none; }
+  .indice { position: fixed; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 13px; color: #888; transition: opacity .3s; }
+  .grille-on .indice { opacity: 0; }
+
+  /* ---------- une référence ouverte : la case s'agrandit jusqu'à remplir l'écran, en repoussant toute la grille ---------- */
+  a.case.grande { cursor: default; z-index: 2; }
+  a.case.grande::after { box-shadow: inset 0 0 0 var(--trait) #000; z-index: 6; }   /* le liseré noir tout autour */
+  a.case.grande > :not(.detail) { opacity: 0; transition: opacity .3s ease; }
+  .detail-on .face, .detail-on .fermer { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s ease; }
+  .detail { position: absolute; inset: 0; z-index: 5; background: #fff; display: grid; grid-template-rows: auto 1fr auto;
+            padding: clamp(20px, 3.2vw, 48px); opacity: 0; transition: opacity .4s ease; text-align: left; cursor: auto; }
+  .detail.visible { opacity: 1; }
+  .detail header { display: flex; align-items: flex-start; gap: clamp(12px, 1.6vw, 24px); }
+  .detail header .clore { margin: calc(clamp(28px, 4vw, 64px) / 2 - 24px) 0 0 -10px; }   /* la croix, à gauche du titre, centrée sur sa première ligne */
+  .detail h2 { margin: 0; font-size: clamp(28px, 4vw, 64px); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+  /* v156 : la fiche Médicis : pas de titre, le logo animé centré en grand, un court texte, puis les animations ; elle défile */
+  /* v157 : la fiche Médicis en quatre diapos qui glissent vers la gauche (défilement sur le côté, molette ou pagination) */
+  .detail.medicis-fiche { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .detail.medicis-fiche > .clore { position: absolute; top: clamp(12px, 1.8vw, 26px); left: clamp(12px, 1.8vw, 26px); z-index: 3; margin: 0; }
+  .mf-rail { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+  .mf-piste { display: flex; height: 100%; width: 400%; transition: transform .85s cubic-bezier(.65,0,.25,1); }
+  .mf-diapo { width: 25%; height: 100%; position: relative; overflow: hidden; }
+  .mf-etiq { font-size: clamp(10px, .85vw, 14px); letter-spacing: .3em; text-transform: uppercase; font-weight: 500; color: #000; }
+  .mf-pagination { flex: none; border-top: 1px solid #000; height: clamp(64px, 10vh, 110px); display: flex; justify-content: center; align-items: center; gap: 6px; }
+  .mf-pagination button { width: clamp(36px, 2.7vw, 50px); aspect-ratio: 1; border-radius: 50%; border: 1px solid #000; background: #fff; font: 500 clamp(11px, .8vw, 14px) Poppins, sans-serif; color: #000; cursor: pointer; padding: 0; transition: background .3s; }
+  .mf-pagination button[aria-current="true"] { background: #e0e0e0; border-color: #e0e0e0; }
+  .mf-pagination button:hover { background: #f0f0f0; }
+  .mf-1 { display: grid; grid-template-columns: 1fr 1.05fr 22%; align-items: center; }
+  .mf-1 .medicis { --c: min(46vh, 26vw); }
+  .mf-1 .medicis b { font-size: calc(var(--c) * .2); white-space: nowrap; }   /* v158 : la typo d'origine du logo */
+  .mf-infos { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(20px, 3.5vh, 44px); padding-right: 6%; }
+  .mf-site { align-self: center; border: 1px solid #d4241c; color: #d4241c; text-decoration: none; padding: .7em 2.8em; font-size: clamp(13px, 1.15vw, 20px); }
+  .mf-site:hover { background: #d4241c; color: #fff; }
+  .mf-cartouche { border: 1px solid #000; padding: 1.6em 2.2em; font-size: clamp(9px, .75vw, 13px); letter-spacing: .3em; line-height: 1.6; text-transform: uppercase; font-weight: 500; margin-left: -12%; min-width: 55%; }
+  .mf-cartouche p { margin: 0 0 1.2em; } .mf-cartouche p:last-child { margin: 0; }
+  .mf-texte { font-size: clamp(11px, .85vw, 15px); line-height: 1.5; color: #555; max-width: 34em; }
+  .mf-texte p { margin: 0 0 1.4em; } .mf-texte p:last-child { margin: 0; }
+  .mf-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mf-2 { display: grid; grid-template-columns: 43% 1fr; }
+  /* v158 : le grand dessin, d'un seul tenant entre la diapo 1 et la diapo 2, bord à bord en haut et en bas */
+  .mf-fond { position: absolute; top: 0; bottom: 0; left: calc(25% - 25% * .22); width: calc(25% * (.22 + .43)); background: url(medias/medicis/dessin.jpg) center / cover no-repeat; }
+  .mf-piste { position: relative; }
+  .mf-2 .mf-cote { position: relative; display: grid; place-items: center; }
+  .mf-2 .mf-etiq { position: absolute; top: 27%; left: 22%; }
+  .mf-logo { display: flex; align-items: center; gap: .25em; font: 500 clamp(30px, 3.6vw, 66px)/1 'Source Serif 4', Georgia, serif; letter-spacing: -0.01em; }
+  .mf-logo i { width: 1.6em; aspect-ratio: 1; background: #d4241c; display: grid; place-items: center; }
+  .mf-logo img { width: 88%; mix-blend-mode: multiply; animation: tourne 14s linear infinite; }
+  .mf-3 .mf-etiq, .mf-4 .mf-etiq { position: absolute; top: clamp(30px, 5vh, 70px); right: 3.5%; }
+  .mf-3 .mf-image { position: absolute; inset: 13% 3.5% 4%; width: 93%; height: 83%; }
+  .mf-4 { display: grid; grid-template-rows: clamp(60px, 9vh, 90px) 1fr; }
+  .mf-4 .mf-etiq { top: 50%; transform: translateY(-50%); position: absolute; }
+  .mf-4 .mf-entete { position: relative; border-bottom: 1px solid #000; }
+  .mf-grille { display: grid; grid-template-columns: 44% 21% 18% 1fr; grid-template-rows: 1fr 1fr; min-height: 0; }
+  .mf-grille > * { margin: 0; min-height: 0; overflow: hidden; border-left: 1px solid #000; display: grid; place-items: center; }
+  .mf-grille > :nth-child(-n+4) { border-bottom: 1px solid #000; }
+  .mf-grille > .ecran { border-left: 0; } .mf-grille > .ecran:nth-child(5) { grid-column: 1; grid-row: 2; }
+  .mf-grille .ecran img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mf-grille figure:not(.ecran) { container-type: size; }
+  .mf-grille video { mix-blend-mode: multiply; filter: brightness(1.07) contrast(1.08); display: block; }
+  /* v158 : la taille des animations, comme sur la maquette */
+  .anim-plume video { height: 48cqh; } .anim-chat video { height: 84cqh; } .anim-yeux video { width: 71cqw; } .anim-couronne video { width: 74cqw; } .anim-fees video { width: 65cqw; max-height: 95cqh; object-fit: contain; }
+  .mf-grille .anim-fees { grid-column: span 2; }
+  @media (max-width: 700px) {
+    .mf-1 { grid-template-columns: 1fr; align-content: center; gap: 24px; padding: 70px 20px 20px; overflow-y: auto; }
+    .mf-fond { left: 25%; width: 25%; bottom: 55%; } .mf-1 .mf-cartouche { display: none; } .mf-1 .medicis { --c: 40vw; } .mf-infos { padding: 0; }
+    .mf-2 { grid-template-columns: 1fr; grid-template-rows: 45% 1fr; }
+    .mf-grille { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); }
+    .mf-grille > .ecran:nth-child(5) { grid-column: 2; grid-row: 1; } .mf-grille .anim-fees { grid-column: span 2; }
+  }
+  .detail .sous-titre { margin: 10px 0 0; font-size: 14px; color: #666; }
+  .detail .clore { position: relative; width: 48px; height: 48px; flex: none; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+  .detail .clore::before, .detail .clore::after { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 2px; margin-top: -1px; background: #000; transform: rotate(45deg); }
+  .detail .clore::after { transform: rotate(-45deg); }
+  .detail .clore:hover, .detail .clore:focus-visible { background: #f0f0f0; outline: none; }
+  /* le diaporama : les diapositives glissent de droite à gauche */
+  .diapos { position: relative; overflow: hidden; margin: clamp(16px, 2.5vw, 36px) 0; }
+  .rail { display: flex; height: 100%; transition: transform .6s cubic-bezier(.6,0,.2,1); }
+  .diapo { flex: 0 0 100%; height: 100%; display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(20px, 3vw, 48px); align-items: stretch; }
+  .diapo .visuel { position: relative; background: #f2f2f2; display: grid; place-items: center; overflow: hidden; min-height: 0; }
+  .diapo .visuel .ventouse, .diapo .visuel .pingpong { position: absolute; inset: 0; }
+  .diapo .visuel .vide { font-size: 13px; color: #999; }
+  .diapo .texte { align-self: center; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.55; max-width: 42ch; }
+  .detail h2, .diapo .texte h3 { font-family: Sanchez, Georgia, serif !important; font-weight: 400 !important; }   /* v151 : titres en Sanchez */
+  .diapo .texte h3 { margin: 0 0 .6em; font-size: 1.3em; font-weight: 500; letter-spacing: -0.02em; }
+  .diapo .texte p { margin: 0 0 1em; }
+  .diapo .texte a { color: #000; font-weight: 500; }
+  .detail footer { display: flex; align-items: center; justify-content: flex-end; font-size: 14px; }
+  .detail .fleches { display: flex; align-items: center; gap: 14px; }
+  .detail .compteur { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+  .detail .fleches button { width: 44px; height: 44px; border: 1px solid #000; background: #fff; border-radius: 50%; font: inherit; font-size: 18px; cursor: pointer; }
+  .detail .fleches button:hover, .detail .fleches button:focus-visible { background: #000; color: #fff; outline: none; }
+  .detail .fleches button:disabled { opacity: .25; cursor: default; background: #fff; color: #000; }
+
+  @media (prefers-reduced-motion: reduce) { .case, .porte { transition: none !important; } .medicis img, .ipfc i, .collision i { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="face" id="face">
+    <button class="porte" id="porte" aria-label="Voir nos références">
+      <span class="recto"><span class="pile"><span class="titre">Nos références</span><span class="lire">Voir</span></span></span><span class="verso"></span>
+    </button>
+    <div class="zone-fermer"><button class="fermer" id="fermer" aria-label="Refermer"></button></div>
+  </div>
+</div>
+<div class="vue" id="vue"><nav class="grille" id="grille" aria-label="Nos références"></nav></div>
+<div class="lumiere" id="lumiere" aria-hidden="true"></div>
+
+<script>
+{
+  /* Références, placées par rapport à la place d'origine de la face : [colonne, ligne, survol, contenu]
+     (0, 0) = la place d'origine de la face (Prix Médicis) ; −1 = une case à gauche ou au-dessus, +1 = à droite ou en dessous.
+     survol : 'rouge' = filtre rouge #e52a27 en mode Produit ; 'bleu' = filtre bleu à 60 % et « Voir le projet » en noir. Repris de la maquette. */
+  const video = (f, texte) => `<div class="ventouse" style="position:absolute;inset:0"><video src="medias/${f}" autoplay muted loop playsinline aria-label="${texte}"></video></div>`;
+  const PINGPONG = video('ping-pong.mp4', 'Une raquette renvoie une balle de ping-pong');
+  const VENTOUSE = video('ventouse.mp4', 'Une ventouse qui oscille, « GO ! »');
+  const GANT = video('gant.mp4', 'Un gant en caoutchouc qui lève la main, « Présent ! »');
+  const logo = (fichier, nom, largeur, nb) => `<div class="logo${nb ? ' nb' : ''}"><img src="medias/${fichier}" alt="${nom}" style="width:calc(var(--c) * ${largeur})"></div>`;
+  const REFERENCES = [
+    // ligne du dessus
+    [-2, -1, 'couleur', 'La Ligue contre le cancer, comité de Paris', logo('ligue.png', 'La Ligue contre le cancer, comité de Paris', .41, true)],
+    [-1, -1, 'bleu',  'Collision publique', '<div class="collision" aria-hidden="true"><div class="haut"><i style="--x:0;--l:19;--n:0;--ecart:0"></i><i style="--x:27;--l:23;--n:1;--ecart:8"></i><i style="--x:58;--l:17;--n:2;--ecart:8"></i><i style="--x:80;--l:18;--n:3;--ecart:5"></i><i style="--x:107;--l:10;--n:4;--ecart:9"></i><i style="--x:125;--l:13;--n:5;--ecart:8"></i><i style="--x:147;--l:10;--n:6;--ecart:9"></i><i style="--x:165;--l:22;--n:7;--ecart:8"></i><i style="--x:195;--l:24;--n:8;--ecart:8"></i></div><img src="medias/collision-bas.png" alt=""></div>'],
+    [ 0, -1, 'bleu',  'Ping-pong',    PINGPONG],
+    [ 1, -1, 'bleu',  'Les Mots',     logo('mots.png', 'Les Mots', .55)],
+    [ 2, -1, 'couleur', 'Montrouge, Hauts-de-Seine', logo('montrouge.png', 'Montrouge, Hauts-de-Seine', .41, true)],
+    // ligne du Prix Médicis
+    [-2,  0, 'couleur', 'Montrouge Commerces', logo('commerces.png', 'Montrouge Commerces', .65, true)],
+    [-1,  0, 'bleu',  'Primeo Énergie', logo('primeo.png', 'Primeo Énergie', .6)],
+    [ 0,  0, 'rouge', 'Prix Médicis', '<div class="medicis"><img src="medias/fleur.png" alt=""><b>Prix Médicis</b></div>'],
+    [ 1,  0, 'bleu',  'IPFC',         '<div class="ipfc"><i></i>IPFC</div>'],
+    [ 2,  0, 'bleu',  'Ventouse',     VENTOUSE],
+    // ligne du dessous (Marie Darrieussecq est sous le carré bleu tant qu'il n'est pas parti dans le coin)
+    [-2,  1, 'bleu',  'Gant',         GANT],
+    [-1,  1, 'vin',   'Domaine Les Serrals', '<div class="serrals"><img src="medias/serrals.png" alt="Domaine Les Serrals"></div>'],
+    [ 0,  1, 'eau',   'Marie Darrieussecq', logo('darrieussecq.png', 'Marie Darrieussecq', .64)],
+    [ 1,  1, 'bleu',  'GRDF',         logo('grdf-noir.png', 'GRDF', .53)],
+    [ 2,  1, 'couleur', 'Université Paris-Saclay', logo('saclay.png', 'Université Paris-Saclay', .4, true)],
+  ];
+  // la face bleue se pose en (0, 1), juste en dessous
+  const DUREE = 110;      // ms : temps pour qu'une case se déplie ; la suivante attend qu'elle ait fini (une case à la fois)
+  const DEPART = 450;     // ms après le clic : la grille commence à se déplier pendant que la face bascule
+  const MARGE = 1;        // une seule case vide tout autour des cases remplies
+  const BORDS = {          // les bords de la grille, en cases, par rapport à la place d'origine
+    c0: -Math.min(...REFERENCES.map(r => r[0])) + MARGE, c1: Math.max(...REFERENCES.map(r => r[0])) + MARGE,
+    l0: -Math.min(...REFERENCES.map(r => r[1])) + MARGE, l1: Math.max(...REFERENCES.map(r => r[1])) + MARGE };
+  // on ne peut pas faire glisser la grille au-delà de ses bords (si elle est plus petite que l'écran, elle reste centrée)
+  const borner = (vx, vy) => {
+    const r = $('face'), c = r.offsetWidth, gauche = innerWidth / 2 - c / 2 - BORDS.c0 * c, haut = innerHeight / 2 - c / 2 - BORDS.l0 * c;
+    const larg = (BORDS.c0 + BORDS.c1 + 1) * c, haute = (BORDS.l0 + BORDS.l1 + 1) * c;
+    const b = (v, debut, taille, ecran) => taille <= ecran ? 0 : Math.max(ecran - (debut + taille), Math.min(-debut, v));
+    return [b(vx, gauche, larg, innerWidth), b(vy, haut, haute, innerHeight)];
+  };
+
+  const $ = id => document.getElementById(id);
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let coteFinale = 0, coteDepart = 0, zoomAnim = null;   // tailles des cases : à l'arrivée du dézoom, et celle du cube
+  const html = document.documentElement;
+
+  function construire() {
+    // c : la taille des cases une fois le dézoom fini (sert à savoir quelles cases sont à l'écran)
+    const c = coteFinale || $('face').offsetWidth, r = { left: innerWidth / 2 - c / 2, top: innerHeight / 2 - c / 2 };
+    const g = $('grille');
+    g.style.setProperty('--c', 'var(--cote)');   // les cases suivent la taille de la face, même pendant le dézoom
+    const { c0, c1, l0, l1 } = BORDS;
+    const refs = new Map(REFERENCES.map(r => [r[0] + ',' + r[1], r]));
+    const dedans = (x, y) => x >= -c0 && x <= c1 && y >= -l0 && y <= l1;
+    // une case compte comme visible si au moins un quart de sa largeur et de sa hauteur est à l'écran
+    const visible = (x, y) => r.left + (x + 1) * c > c / 4 && r.left + x * c < innerWidth - c / 4 && r.top + (y + 1) * c > c / 4 && r.top + y * c < innerHeight - c / 4;
+
+    /* l'ordre de dépliage : une spirale partant de la case d'origine, une case à la fois.
+       Chaque case se déplie depuis la case qui la précède sur la spirale (leur bord commun sert de charnière). */
+    const ordre = [[0, 0]];
+    for (let x = 0, y = 0, pas = 1, dir = 0, n = 0; n < 4 * (c0 + c1 + l0 + l1 + 4) ** 2; pas += dir % 2 ? 1 : 0, dir = (dir + 1) % 4) {
+      const [vx, vy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][dir];
+      for (let i = 0; i < pas; i++, n++) { x += vx; y += vy; if (dedans(x, y)) ordre.push([x, y]); }
+      if (ordre.length >= (c0 + c1 + 1) * (l0 + l1 + 1)) break;
+    }
+    const rangDe = new Map(ordre.map(([x, y], i) => [x + ',' + y, i]));
+    let t = 0, fin = 0;
+    const infos = new Map();
+    ordre.forEach(([x, y], i) => {
+      // la charnière : la case précédente si elle touche, sinon une voisine déjà dépliée
+      let px, py;
+      const voisines = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => rangDe.has(a + ',' + b) && rangDe.get(a + ',' + b) < i);
+      const prec = ordre[i - 1];
+      if (prec && Math.abs(prec[0] - x) + Math.abs(prec[1] - y) === 1) [px, py] = prec;
+      else if (voisines.length) [px, py] = voisines.sort((a, b) => rangDe.get(b[0] + ',' + b[1]) - rangDe.get(a[0] + ',' + a[1]))[0];
+      let o = 'center', plie = 'none';
+      if (px !== undefined) {
+        if (px < x) { o = 'left center'; plie = 'rotateY(-180deg)'; }
+        else if (px > x) { o = 'right center'; plie = 'rotateY(180deg)'; }
+        else if (py < y) { o = 'center top'; plie = 'rotateX(180deg)'; }
+        else { o = 'center bottom'; plie = 'rotateX(-180deg)'; }
+      }
+      // la case de la face bleue (0, 1) et les cases hors de l'écran ne prennent pas de temps
+      const montre = i > 0 && visible(x, y) && !(x === 0 && y === 1);
+      infos.set(x + ',' + y, { o, plie, d: montre ? t : null });
+      if (montre) { t += DUREE; fin = t; }
+    });
+    let h = '';
+    for (let y = -l0; y <= l1; y++) for (let x = -c0; x <= c1; x++) {
+      const ref = refs.get(x + ',' + y), inf = infos.get(x + ',' + y);
+      const style = `left:calc(50vw + var(--c) * ${x - .5} + var(--ex, 0px) * var(--ax, 0));top:calc(50vh + var(--c) * ${y - .5} + var(--ey, 0px) * var(--ay, 0));--o:${inf.o};--plie:${inf.plie};` +
+                    (inf.d === null ? `--duree:0ms;--d:${fin}ms` : `--duree:${DUREE}ms;--d:${inf.d}ms`);
+      const origine = x === 0 && y === 0 ? ' origine' : '';
+      if (ref) h += `<a class="case f-${ref[2]}${origine}" data-x="${x}" data-y="${y}" href="#" aria-label="${ref[3]}" style="${style}">${ref[2] === 'eau' ? '<span class="fond-eau"><video src="medias/eau.mp4" autoplay muted loop playsinline aria-hidden="true"></video></span>' : ''}${ref[4]}${ref[2] === 'vin' ? '<video class="fond-vin" src="medias/vin.mp4" autoplay muted loop playsinline aria-hidden="true"></video>' : ''}` +
+                    `<span class="filtre">${ref[2] === 'bleu' ? '<span>Voir le projet</span>' : ''}</span></a>`;
+      else h += `<div class="case" data-x="${x}" data-y="${y}" style="${style}" aria-hidden="true"></div>`;
+    }
+    g.innerHTML = h;
+  }
+  construire();
+  // v158 : si une référence est ouverte, on ne reconstruit pas la grille (cela la refermait sans issue) : la fiche suit la fenêtre
+  let aReconstruire = false;
+  addEventListener('resize', () => {
+    if (!ouverte) { construire(); return; }
+    aReconstruire = true;
+    if (animDetail) return;
+    const c = $('face').offsetWidth, sx = +ouverte.dataset.x, sy = +ouverte.dataset.y;
+    fixerEcart(innerWidth - c, innerHeight - c);
+    dx = -(innerWidth / 2 + c * (sx - .5)); dy = -(innerHeight / 2 + c * (sy - .5)); poser();
+  });
+
+  // se déplacer dans la grille : en la faisant glisser à la souris (ou au doigt), ou à la molette / au pavé tactile
+  let dx = 0, dy = 0, glisse = null, aBouge = false;
+  const bouger = (vx, vy) => {
+    [dx, dy] = borner(vx, vy);
+    poser();
+    relancer();
+    if ((dx || dy) && !html.classList.contains('collant')) coller();
+  };
+  // dès qu'on fait glisser la grille, le carré bleu « Refermer » se détache et reste collé en bas de l'écran
+  /* pendant le glissement, la grille s'incline légèrement dans l'espace selon la vitesse ; à l'arrêt elle revient droite */
+  const INCLINE = 0.5, INCLINE_MAX = 15;   // degrés par pixel de vitesse, et au plus
+  const FREIN = 0.965;  // après le lâcher, la grille garde son élan : à chaque image elle garde 96,5 % de sa vitesse (fin plus longue et plus douce)
+  let elanX = 0, elanY = 0, vitX = 0, vitY = 0, tAvant = 0;
+  let rx = 0, ry = 0, cibleX = 0, cibleY = 0, dxAvant = 0, dyAvant = 0, boucle = null;
+  const LUMIERE = 0.3;    // ombre la plus forte, à 15° d'inclinaison ; l'ombre est du bleu électrique de la face (#2650dc)
+  const poser = () => {
+    $('grille').style.transform = `translate(${dx}px, ${dy}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    // rotateY > 0 : le bord droit s'éloigne ; rotateX > 0 : le bord du haut s'éloigne. Le dégradé va du côté proche (clair) au côté lointain (sombre).
+    const n = Math.hypot(rx, ry), l = $('lumiere');
+    if (n < 0.05) { l.style.opacity = 0; return; }
+    const angle = Math.atan2(ry, rx) * 180 / Math.PI;
+    l.style.opacity = Math.min(1, n / INCLINE_MAX);
+    l.style.background = `linear-gradient(${angle}deg, rgba(255,255,255,${LUMIERE * .4}) 0%, rgba(38,80,220,0) 15%, rgba(38,80,220,${LUMIERE * .35}) 55%, rgba(38,80,220,${LUMIERE}) 100%)`;
+  };
+  const pencher = () => {
+    if (elanX || elanY) {                                   // la grille continue un peu sur sa lancée, puis s'arrête
+      elanX *= FREIN; elanY *= FREIN;
+      if (Math.hypot(elanX, elanY) < 0.05) elanX = elanY = 0;
+      const [nx, ny] = borner(dx + elanX, dy + elanY);
+      if (nx === dx) elanX = 0; if (ny === dy) elanY = 0;    // bord atteint
+      dx = nx; dy = ny;
+    }
+    const vx = dx - dxAvant, vy = dy - dyAvant; dxAvant = dx; dyAvant = dy;
+    const borne = v => Math.max(-INCLINE_MAX, Math.min(INCLINE_MAX, v));
+    cibleY = cibleY * 0.6 + borne(vx * INCLINE) * 0.4;      // vers la droite : la grille tourne autour de l'axe vertical
+    cibleX = cibleX * 0.6 + borne(-vy * INCLINE) * 0.4;     // vers le bas : autour de l'axe horizontal
+    const suivi = glisse ? 0.3 : 0.07;                      // une fois la souris lâchée, la grille se redresse lentement
+    rx += (cibleX - rx) * suivi; ry += (cibleY - ry) * suivi;
+    poser();
+    if (elanX || elanY || Math.abs(rx) + Math.abs(ry) + Math.abs(vx) + Math.abs(vy) > 0.01) boucle = requestAnimationFrame(pencher);
+    else { rx = ry = cibleX = cibleY = 0; poser(); boucle = null; }
+  };
+  const relancer = () => { if (!boucle && !reduit) boucle = requestAnimationFrame(pencher); };
+  const PETIT = 0.4;   // taille du carré une fois rétréci, par rapport à une case
+  const coller = () => {
+    const c = $('face').offsetWidth, s = c * PETIT * (innerWidth >= 900 ? .5 : 2);   // v140 : moitié plus petit sur ordinateur, deux fois plus grand sur mobile
+    // le carré bleu (centre en innerWidth/2, innerHeight/2 + c) rétrécit et vient se coller au coin en bas à droite de l'écran
+    const tx = innerWidth - s / 2 - innerWidth / 2, ty = innerHeight - s / 2 - (innerHeight / 2 + c);
+    html.classList.add('collant');
+    $('face').style.transform = `translate(${tx}px, ${ty}px) scale(${s / c})`;
+  };
+  addEventListener('wheel', e => {
+    if (html.classList.contains('detail-on')) { if (ouverte && ouverte.querySelector('.detail.defile')) return;   // v156 : la fiche Médicis défile
+      if (ouverte && !animDetail && Math.hypot(e.deltaX, e.deltaY) > 4) fermerReference(); return; }
+    if (html.classList.contains('grille-on')) bouger(dx - e.deltaX, dy - e.deltaY);
+  }, { passive: true });
+  $('vue').addEventListener('pointerdown', e => {
+    if (!html.classList.contains('grille-on')) return;
+    if (e.target.closest('.detail.defile')) return;   // v156 : sur la fiche Médicis, on lit et on fait défiler, sans refermer
+    glisse = { x: e.clientX - dx, y: e.clientY - dy, x0: e.clientX, y0: e.clientY }; aBouge = false;
+    elanX = elanY = vitX = vitY = 0; tAvant = e.timeStamp;
+  });
+  addEventListener('pointermove', e => {
+    if (!glisse) return;
+    if (Math.hypot(e.clientX - glisse.x0, e.clientY - glisse.y0) > 5) { aBouge = true; $('vue').classList.add('glisse'); }
+    if (aBouge && html.classList.contains('detail-on')) {   // on glisse sur une référence ouverte : elle reprend sa taille
+      if (ouverte && !animDetail) fermerReference();
+      glisse = null; return;
+    }
+    if (aBouge) {
+      const ax = dx, ay = dy, dt = Math.max(1, e.timeStamp - tAvant); tAvant = e.timeStamp;
+      bouger(e.clientX - glisse.x, e.clientY - glisse.y);
+      // vitesse de la main, en pixels par image (16 ms), lissée
+      vitX = vitX * 0.5 + (dx - ax) / dt * 16 * 0.5; vitY = vitY * 0.5 + (dy - ay) / dt * 16 * 0.5;
+    }
+  });
+  addEventListener('pointerup', e => {
+    // on vient de lâcher en mouvement : la grille poursuit sur sa lancée
+    if (glisse && aBouge && !reduit && e.timeStamp - tAvant < 120) { elanX = vitX; elanY = vitY; relancer(); }
+    glisse = null; $('vue').classList.remove('glisse');
+  });
+  // un glissé ne compte pas comme un clic sur une référence
+  $('grille').addEventListener('click', e => { if (aBouge) { e.preventDefault(); e.stopPropagation(); aBouge = false; } }, true);
+  $('grille').addEventListener('dragstart', e => e.preventDefault());
+  $('vue').style.touchAction = 'none';
+
+  /* ---------- ouvrir une référence ---------- */
+  let ouverte = null, animDetail = null;
+  const tween = (duree, pas, fin) => {
+    cancelAnimationFrame(animDetail);
+    if (reduit) { pas(1); fin && fin(); return; }
+    const t0 = performance.now();
+    const f = now => {
+      const t = Math.min(1, (now - t0) / duree), e = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      pas(e); if (t < 1) animDetail = requestAnimationFrame(f); else fin && fin();
+    };
+    animDetail = requestAnimationFrame(f);
+  };
+  const fixerEcart = (ex, ey) => { $('grille').style.setProperty('--ex', ex + 'px'); $('grille').style.setProperty('--ey', ey + 'px'); };
+  const echapper = t => String(t).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  // contenu provisoire, en attendant les vrais textes et images
+  // v156 : la fiche du Prix Médicis, modèle des fiches : le logo animé en grand, un texte, puis les animations tirées des dessins de Gala Barbisan
+  // v157 : la fiche Médicis en quatre diapos (présentation, logotype, site internet, animations) qui glissent vers la gauche
+  const MEDICIS_TEXTE = `<p>En 2025 le comité du Prix Médicis nous a confié la refonte graphique de son logo et la conception de son nouveau site internet.</p>` +
+    `<p>Nous avons creusé dans l’histoire du Prix et retrouvé des dessins réalisé par sa fondatrice, Gala Barbisan. Ces dessins sont aujourd’hui abrités au musée de la Fabuloserie, temple de l’Art Brut en Bourgogne Franche-Comté.</p>` +
+    `<p>La direction artistique du Prix Médicis s’appuie sur les détails de ces dessins que nous avons isolés, animés et dupliqués. Ils deviennent l’écrin graphique des contenus du site et la fleur du nouveau logo.</p>`;
+  const anim = (f, t) => `<figure class="anim-${f}"><video src="medias/medicis/${f}.mp4" autoplay muted loop playsinline aria-label="${t}"></video></figure>`;
+  const detailMedicis = () => `<div class="detail defile medicis-fiche" role="dialog" aria-label="Prix Médicis" data-i="0"><button class="clore" aria-label="Fermer la référence"></button>` +
+    `<div class="mf-rail"><div class="mf-piste"><div class="mf-fond" role="img" aria-label="Dessin de Gala Barbisan"></div>` +
+      `<section class="mf-diapo mf-1"><div class="medicis"><img src="medias/fleur.png" alt=""><b>Prix Médicis</b></div>` +
+        `<div class="mf-infos"><a class="mf-site" href="#">visiter le site du Prix Médicis</a>` +
+        `<div class="mf-cartouche"><p>Année : 2025</p><p>Direction artistique<br>Logotype<br>Site internet</p></div><div class="mf-texte">${MEDICIS_TEXTE}</div></div>` +
+        `<span></span></section>` +
+      `<section class="mf-diapo mf-2"><span></span><div class="mf-cote"><span class="mf-etiq">Logotype</span>` +
+        `<div class="mf-logo"><i><img src="medias/fleur.png" alt=""></i>Prix Médicis</div></div></section>` +
+      `<section class="mf-diapo mf-3"><span class="mf-etiq">Site internet</span><img class="mf-image" src="medias/medicis/site.jpg" alt="Page d’accueil du site du Prix Médicis" loading="lazy"></section>` +
+      `<section class="mf-diapo mf-4"><div class="mf-entete"><span class="mf-etiq">Animations</span></div><div class="mf-grille">` +
+        `<figure class="ecran"><img src="medias/medicis/site-histoire.jpg" alt="Page histoire du site" loading="lazy"></figure>` +
+        anim('plume', 'La plume') + anim('yeux', 'Les yeux') + anim('couronne', 'La couronne') +
+        `<figure class="ecran"><img src="medias/medicis/site-laureats.jpg" alt="Page lauréats du site" loading="lazy"></figure>` +
+        anim('chat', 'Le chat') + anim('fees', 'Les fées') + `</div></section>` +
+    `</div></div><nav class="mf-pagination" aria-label="Diapos">${[1, 2, 3, 4].map(n => `<button aria-label="Diapo ${n}">${n}</button>`).join('')}</nav></div>`;
+  function allerMedicis(d, i) {
+    i = Math.max(0, Math.min(3, i)); d.dataset.i = i;
+    d.querySelector('.mf-piste').style.transform = `translateX(${-25 * i}%)`;
+    d.querySelectorAll('.mf-pagination button').forEach((b, k) => b.setAttribute('aria-current', k === i));
+  }
+  function brancherMedicis(d) {
+    allerMedicis(d, 0);
+    d.querySelectorAll('.mf-pagination button').forEach((b, k) => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); allerMedicis(d, k); }));
+    d.querySelector(".mf-site").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); });   // lien à venir
+    let cumul = 0, bloque = 0;   // un geste de défilement (sur le côté ou vers le bas) = une diapo
+    d.addEventListener('wheel', e => {
+      e.preventDefault();
+      const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (e.timeStamp < bloque) return;
+      cumul += v;
+      if (Math.abs(cumul) > 40) { allerMedicis(d, +d.dataset.i + Math.sign(cumul)); cumul = 0; bloque = e.timeStamp + 750; }
+    }, { passive: false });
+    let x0 = null;   // au doigt : on glisse vers la gauche pour voir la suite
+    d.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    d.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) allerMedicis(d, +d.dataset.i + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  }
+  const detailHTML = (nom, visuel) => {
+    if (nom === 'Prix Médicis') return detailMedicis();
+    const n = echapper(nom);
+    const diapos = [
+      `<div class="visuel">${visuel}</div><div class="texte"><h3>Le projet</h3><p>Texte de présentation provisoire pour ${n}. Ici, quelques lignes pour raconter la demande du client, le contexte et l’idée de départ.</p><p>Année · Client · Discipline</p></div>`,
+      `<div class="visuel"><span class="vide">Image du projet 2</span></div><div class="texte"><h3>La démarche</h3><p>Deuxième diapositive : le parti pris graphique, les recherches, les étapes. Ce texte sera remplacé par le vrai contenu.</p></div>`,
+      `<div class="visuel"><span class="vide">Image du projet 3</span></div><div class="texte"><h3>Le résultat</h3><p>Troisième diapositive : ce qui a été livré (identité, site, édition, campagne…).</p><p><a href="#" class="lien-site">Voir le site du projet ↗</a></p></div>`
+    ];
+    return `<div class="detail" role="dialog" aria-label="${n}"><header><button class="clore" aria-label="Fermer la référence"></button>` +
+           `<div><h2>${n}</h2><p class="sous-titre">Présentation détaillée · contenu provisoire</p></div></header>` +
+           `<div class="diapos"><div class="rail">${diapos.map((d, i) => `<section class="diapo" aria-label="${i + 1} sur ${diapos.length}">${d}</section>`).join('')}</div></div>` +
+           `<footer><div class="fleches"><button class="prec" aria-label="Précédent">←</button><span class="compteur">1 / ${diapos.length}</span><button class="suiv" aria-label="Suivant">→</button></div></footer></div>`;
+  };
+  const allerDiapo = (detail, i) => {
+    const n = detail.querySelectorAll('.diapo').length;
+    i = Math.max(0, Math.min(n - 1, i)); detail.dataset.i = i;
+    detail.querySelector('.rail').style.transform = `translateX(${-100 * i}%)`;
+    detail.querySelector('.compteur').textContent = `${i + 1} / ${n}`;
+    detail.querySelector('.prec').disabled = i === 0; detail.querySelector('.suiv').disabled = i === n - 1;
+  };
+  function ouvrirReference(cas) {
+    if (ouverte || animDetail && html.classList.contains('detail-on')) return;
+    const sx = +cas.dataset.x, sy = +cas.dataset.y, c = $('face').offsetWidth;
+    ouverte = cas; html.classList.add('detail-on');
+    if (parent !== window) parent.postMessage({ references: 'detail-ouvert' }, '*');
+    if (!html.classList.contains('collant')) coller();   // le carré bleu part dans son coin (caché tant que la référence est ouverte)
+    elanX = elanY = 0; cancelAnimationFrame(boucle); boucle = null; rx = ry = cibleX = cibleY = 0;
+    // chaque case sait si elle est dans la colonne / la ligne ouverte (elle s'élargit) ou après (elle est repoussée)
+    $('grille').querySelectorAll('.case').forEach(k => {
+      const x = +k.dataset.x, y = +k.dataset.y;
+      k.style.setProperty('--wx', +(x === sx)); k.style.setProperty('--ax', +(x > sx));
+      k.style.setProperty('--wy', +(y === sy)); k.style.setProperty('--ay', +(y > sy));
+    });
+    cas.classList.add('grande');
+    const nom = cas.getAttribute('aria-label');
+    const tmp = document.createElement('div'); tmp.innerHTML = REFERENCES.find(r => r[0] === sx && r[1] === sy)[4];
+    cas.insertAdjacentHTML('beforeend', detailHTML(nom, tmp.innerHTML));
+    const detail = cas.querySelector('.detail');
+    detail.querySelector('.clore').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fermerReference(); });
+    if (detail.classList.contains('defile')) { detail.addEventListener('click', e => { if (!e.target.closest('.clore')) { e.preventDefault(); e.stopPropagation(); } }); brancherMedicis(detail); }
+    else { allerDiapo(detail, 0);
+    detail.querySelector('.prec').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); allerDiapo(detail, +detail.dataset.i - 1); });
+    detail.querySelector('.suiv').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); allerDiapo(detail, +detail.dataset.i + 1); });
+    detail.querySelector('.lien-site').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }); }
+    // la case grandit jusqu'à l'écran, et la grille glisse pour qu'elle reste cadrée
+    const dx0 = dx, dy0 = dy, ex = innerWidth - c, ey = innerHeight - c;
+    const dxF = -(innerWidth / 2 + c * (sx - .5)), dyF = -(innerHeight / 2 + c * (sy - .5));
+    tween(900, e => { fixerEcart(ex * e, ey * e); dx = dx0 + (dxF - dx0) * e; dy = dy0 + (dyF - dy0) * e; poser(); },
+          () => { animDetail = null; detail.classList.add('visible'); detail.querySelector('.clore').focus({ preventScroll: true }); });
+  }
+  function fermerReference(parRetour) {
+    if (!ouverte) return;
+    if (!parRetour && parent !== window) parent.postMessage({ references: 'detail-ferme' }, '*');
+    const cas = ouverte, sx = +cas.dataset.x, sy = +cas.dataset.y, c = $('face').offsetWidth;
+    const detail = cas.querySelector('.detail'); detail && detail.classList.remove('visible');
+    const ex0 = innerWidth - c, ey0 = innerHeight - c, dx0 = dx, dy0 = dy;
+    const [dxF, dyF] = borner(-c * sx, -c * sy);   // la case revient à sa taille, au milieu de l'écran (dans les bords de la grille)
+    ouverte = null;
+    tween(700, e => { fixerEcart(ex0 * (1 - e), ey0 * (1 - e)); dx = dx0 + (dxF - dx0) * e; dy = dy0 + (dyF - dy0) * e; poser(); },
+          () => { animDetail = null; detail && detail.remove(); cas.classList.remove('grande'); html.classList.remove('detail-on'); dxAvant = dx; dyAvant = dy;
+            if (aReconstruire) { aReconstruire = false; construire(); poser(); } });
+  }
+  $('grille').addEventListener('click', e => {
+    const cas = e.target.closest('a.case');
+    if (!cas) return;
+    e.preventDefault();
+    if (!cas.classList.contains('grande') && html.classList.contains('grille-on')) ouvrirReference(cas);
+  });
+  addEventListener('keydown', e => {
+    if (!ouverte) return;
+    const d = ouverte.querySelector('.detail');
+    if (e.key === 'Escape') fermerReference();
+    else if (d.classList.contains('defile')) { if (e.key === 'ArrowRight') allerMedicis(d, +d.dataset.i + 1); else if (e.key === 'ArrowLeft') allerMedicis(d, +d.dataset.i - 1); }
+    else if (e.key === 'ArrowRight') allerDiapo(d, +d.dataset.i + 1);
+    else if (e.key === 'ArrowLeft') allerDiapo(d, +d.dataset.i - 1);
+  });
+
+  let minuteur;
+  $('porte').addEventListener('click', () => {
+    if (html.classList.contains('ouvert')) return;
+    html.classList.add('ouvert');                                              // 1. la face bascule, une case blanche apparaît à sa place
+    minuteur = setTimeout(() => html.classList.add('grille-on'), reduit ? 0 : DEPART);   // 2. la grille se déplie, case après case
+  });
+  /* ---------- dans le prototype : la page du cube pilote cette grille ----------
+     « ouvrir » (avec la taille du cube) : la face se cale sur la face 3 du cube et s'ouvre ;
+     une fois refermée, on prévient la page pour qu'elle rende la main au cube. */
+  /* le dézoom : pendant que la grille se déplie, les cases rapetissent pour qu'on en voie trois et demie en largeur
+     (une entière au milieu, une de chaque côté, et un quart de case coupé par chaque bord de l'écran) */
+  const CASES_EN_LARGEUR = 3.5, DEZOOM = 1700;   // ms
+  const fixerCote = v => document.documentElement.style.setProperty('--cote', v + 'px');
+  const zoomer = (de, vers, duree) => {
+    cancelAnimationFrame(zoomAnim);
+    if (reduit || !duree) { fixerCote(vers); return; }
+    const t0 = performance.now();
+    const pas = now => {
+      const t = Math.min(1, (now - t0) / duree), e = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;   // lent, rapide, lent
+      fixerCote(de + (vers - de) * e);
+      if (t < 1) zoomAnim = requestAnimationFrame(pas);
+    };
+    zoomAnim = requestAnimationFrame(pas);
+  };
+  const prevenir = attente => setTimeout(() => parent.postMessage({ references: 'fermee' }, '*'), attente);
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data || e.data.references !== 'ouvrir') return;
+    coteDepart = e.data.cote; coteFinale = innerWidth / CASES_EN_LARGEUR;
+    fixerCote(coteDepart);
+    construire(); bouger(0, 0);
+    requestAnimationFrame(() => { $('porte').click(); zoomer(coteDepart, coteFinale, DEZOOM); });
+  });
+  // « précédent » dans le navigateur (relayé par la page du cube)
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data) return;
+    if (e.data.references === 'retour-detail') fermerReference(true);
+    if (e.data.references === 'refermer') {
+      if (ouverte || html.classList.contains('detail-on')) {   // la référence ouverte se range d'un coup, puis la grille se replie
+        cancelAnimationFrame(animDetail); animDetail = null;
+        const cas = ouverte || $('grille').querySelector('.case.grande');
+        cas?.querySelector('.detail')?.remove(); cas?.classList.remove('grande');
+        ouverte = null; fixerEcart(0, 0); html.classList.remove('detail-on');
+      }
+      if (html.classList.contains('ouvert')) $('fermer').click();
+    }
+  });
+  parent.postMessage({ references: 'prete' }, '*');
+
+  let retourAuCentre = false;
+  $('fermer').addEventListener('click', () => {
+    clearTimeout(minuteur);
+    const face = $('face');
+    if (!html.classList.contains('collant')) {             // encore dans la grille : la face se rabat comme avant
+      bouger(0, 0); html.classList.remove('grille-on');
+      if (coteDepart) zoomer(coteFinale, coteDepart, 900);   // on revient à la taille du cube
+      minuteur = setTimeout(() => { html.classList.remove('ouvert'); prevenir(reduit ? 0 : 1050); }, reduit ? 0 : 500);
+      return;
+    }
+    // petit carré en bas à droite : il quitte son coin et revient à sa place sous la case de départ,
+    // pendant que la grille revient au centre ; puis la fermeture se fait comme d'habitude (la face se rabat sur la boîte)
+    if (retourAuCentre) return;
+    retourAuCentre = true;
+    elanX = elanY = 0;
+    const x0 = dx, y0 = dy, t0 = performance.now(), D = reduit ? 0 : 650;
+    html.classList.remove('collant'); face.style.transform = '';
+    const pas = now => {
+      const t = D ? Math.min(1, (now - t0) / D) : 1, e = 1 - Math.pow(1 - t, 3);
+      dx = x0 * (1 - e); dy = y0 * (1 - e); poser();
+      if (t < 1) return requestAnimationFrame(pas);
+      dx = dy = 0; poser(); retourAuCentre = false;
+      $('fermer').click();
+    };
+    requestAnimationFrame(pas);
+  });
+}
+</script>
+</body>
+</html>
