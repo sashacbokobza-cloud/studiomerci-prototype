@@ -253,3 +253,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v151** : `piste2/v151/` — titres des pages (manifeste, qui sommes-nous, contact, composition, fiches références) en Sanchez.
 - **v152** : `piste2/v152/` — plus de lettres dans le fond ASCII ; ronds sous la souris plus discrets et plus rapides.
 - **v153** : `piste2/v153/` — fond ASCII : une seule houle douce, trame plus claire en bas.
+- **v154** : `piste2/v154/` — page Manifeste composée en grille de 9 principes avec les pictos de la série v3 (maquette de Sasha), sous-titre et étiquettes en Courier Prime ; le volet IA reste en dessous.
