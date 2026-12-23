@@ -246,3 +246,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v144** : `piste2/v144/` — dégradés de fond animés en bulles de champagne : petits points et petites croix fins qui montent en ondulant, couleur plus lumineuse.
 - **v145** : `piste2/v145/` — le fond de bulles reste sur la face choisie (sans survol) ; la souris remue les bulles comme de l'eau.
 - **v146** : `piste2/v146/` — base line « petite boîte, grandes idées » ; fond des faces en lampe à lave (gouttes molles qui montent, se collent et se séparent, nappe au fond), toujours remuées par la souris.
+- **v147** : `piste2/v147/` — slogan agrandi de deux corps ; lampe à lave « pétillante » : quelques grosses gouttes lentes et beaucoup de petites bulles rondes qui montent plus vite et se fondent.
