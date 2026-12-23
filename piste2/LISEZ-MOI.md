@@ -239,3 +239,4 @@ La version 1 du prototype (à la racine du dépôt) n'est pas modifiée.
 - **v137** : `piste2/v137/` — page ouverte : les étiquettes, leurs titres et les pictos ronds (son compris) s'effacent ; seul l'encadré de couleur reste ; le carré de fermeture reprend le coin.
 - **v138** : `piste2/v138/` — retour du coin de page bleu (plus de picto « lavable en machine ») ; en haut à gauche, le picto animé de la boîte qui tourne (sans cercle) ; picto son d'origine, sans cercle.
 - **v139** : `piste2/v139/` — site allégé : les modèles 3D (1,3 Mo) et la grille des références se chargent après l'intro, GIF d'eau (2 Mo) remplacé par une vidéo de 120 Ko, police inutilisée retirée, boucle d'animation allégée ; picto animé du cube plus grand en haut à gauche, picto du centre retiré.
+- **v140** : `piste2/v140/` — bouton fermer des pages (carré de couleur, références, boîte, composition) moitié plus petit sur ordinateur, deux fois plus grand sur mobile.
